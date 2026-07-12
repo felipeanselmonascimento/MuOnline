@@ -1,0 +1,15 @@
+# Build outputs
+[Bb]in/
+[Oo]bj/
+out/
+*.user
+.vs/
+.idea/
+
+# Cliente jogável e launcher (contém assets proprietários da Webzen — não versionar)
+client-game/
+launcher/
+
+# Pacotes e temporários
+*.zip
+*.log
