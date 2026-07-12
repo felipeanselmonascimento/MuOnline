@@ -2601,7 +2601,8 @@ void Attack(CHARACTER* c)
 
     if (o->Teleport == TELEPORT_BEGIN)
     {
-        o->Alpha -= 0.1f;
+        // Frame-rate independent fade-out; the raw 0.1f per frame assumed the classic 25 fps loop.
+        o->Alpha -= 0.1f * FPS_ANIMATION_FACTOR;
         if (o->Alpha < 0.1f)
         {
             o->Teleport = TELEPORT;

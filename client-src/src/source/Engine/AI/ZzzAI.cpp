@@ -170,21 +170,22 @@ std::uint8_t CalcTargetPos(float x, float y, int Tx, int Ty)
 
 void Alpha(OBJECT* o)
 {
+    // Frame-rate independent fading; the raw per-frame steps assumed the classic 25 fps loop.
     if (o->AlphaEnable)
     {
         if (o->AlphaTarget > o->Alpha)
         {
-            o->Alpha += 0.05f;
+            o->Alpha += 0.05f * FPS_ANIMATION_FACTOR;
             if (o->Alpha > 1.f) o->Alpha = 1.f;
         }
         else if (o->AlphaTarget < o->Alpha)
         {
-            o->Alpha -= 0.05f;
+            o->Alpha -= 0.05f * FPS_ANIMATION_FACTOR;
             if (o->Alpha < 0.f) o->Alpha = 0.f;
         }
     }
     else
-        o->Alpha += (o->AlphaTarget - o->Alpha) * 0.1f;
+        o->Alpha += (o->AlphaTarget - o->Alpha) * (0.1f * FPS_ANIMATION_FACTOR);
     if (o->BlendMeshLight > o->Alpha)
         o->BlendMeshLight = o->Alpha;
 }

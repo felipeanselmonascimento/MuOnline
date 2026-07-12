@@ -1,0 +1,6 @@
+[submodule "client-src/src/ThirdParty/SDL"]
+	path = client-src/src/ThirdParty/SDL
+	url = https://github.com/libsdl-org/SDL.git
+[submodule "client-src/src/ThirdParty/SDL_mixer"]
+	path = client-src/src/ThirdParty/SDL_mixer
+	url = https://github.com/libsdl-org/SDL_mixer.git
