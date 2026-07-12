@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>MuLipex Launcher</title>
+    <link rel="stylesheet" href="styles.css" />
+    <script type="module" src="main.js" defer></script>
+  </head>
+  <body>
+    <main class="launcher">
+      <header class="brand">
+        <h1>Mu<span>Lipex</span></h1>
+        <p class="tagline">Season 6 Episode 3</p>
+      </header>
+
+      <section class="card">
+        <label class="field">
+          <span>Servidor</span>
+          <div class="row">
+            <select id="server-select"></select>
+            <span id="server-status" class="status" title="Status do servidor"></span>
+          </div>
+        </label>
+
+        <label class="field">
+          <span>Resolução</span>
+          <select id="resolution-select">
+            <option value="1024x768">1024 × 768</option>
+            <option value="1280x720">1280 × 720</option>
+            <option value="1366x768">1366 × 768</option>
+            <option value="1600x900">1600 × 900</option>
+            <option value="1920x1080">1920 × 1080</option>
+            <option value="2560x1440">2560 × 1440</option>
+          </select>
+        </label>
+
+        <label class="field checkbox">
+          <input type="checkbox" id="windowed-check" />
+          <span>Modo janela</span>
+        </label>
+
+        <label class="field">
+          <span>Caminho do cliente (Main.exe)</span>
+          <input type="text" id="client-path" spellcheck="false" />
+        </label>
+      </section>
+
+      <button id="play-btn">JOGAR</button>
+      <p id="message" class="message"></p>
+    </main>
+  </body>
+</html>
