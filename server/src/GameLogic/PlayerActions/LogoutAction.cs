@@ -12,12 +12,31 @@ using MUnique.OpenMU.GameLogic.Views.Login;
 public class LogoutAction
 {
     /// <summary>
+    /// The delay in seconds before the logout is executed when the player is outside of a safezone.
+    /// </summary>
+    private const int LogoutCountdownSeconds = 5;
+
+    /// <summary>
     /// Logs out the specified player.
     /// </summary>
     /// <param name="player">The player.</param>
     /// <param name="logoutType">Type of the logout.</param>
     public async ValueTask LogoutAsync(Player player, LogoutType logoutType)
     {
+        // Classic MU behavior: outside of a safezone the logout is delayed by a countdown,
+        // so players can't escape combat by instantly leaving the game.
+        if (!player.IsAtSafezone() && player.PlayerState.CurrentState == PlayerState.EnteredWorld)
+        {
+            for (var seconds = LogoutCountdownSeconds; seconds > 0; seconds--)
+            {
+                var message = seconds == 1
+                    ? "Leaving the game in 1 second..."
+                    : $"Leaving the game in {seconds} seconds...";
+                await player.ShowBlueMessageAsync(message).ConfigureAwait(false);
+                await Task.Delay(1000).ConfigureAwait(false);
+            }
+        }
+
         await player.RemoveFromGameAsync().ConfigureAwait(false);
 
         if (logoutType == LogoutType.CloseGame)
