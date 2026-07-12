@@ -1,56 +1,96 @@
 # MuLipex — Servidor privado de MU Online (Season 6 Episode 3)
 
-Projeto pessoal do Felipe. Servidor e cliente open source, rodando localmente no Windows.
+Projeto pessoal do Felipe. Ecossistema completo: servidor, cliente, launcher e site,
+tudo rodando localmente no Windows. Repositório: github.com/felipeanselmonascimento/MuOnline
 
 ## Estrutura
 
-| Pasta | Conteúdo | Linguagem |
-|---|---|---|
-| `server/` | Servidor OpenMU (snapshot de MUnique/OpenMU @ `da42d4a4`) | C# / .NET 10 |
-| `client-src/` | Cliente MuMain (snapshot de sven-n/MuMain @ `e426b5df`) | C++ / CMake |
-| `client-game/` | Cliente jogável — binários + assets Webzen (**não versionado**) | — |
-| `launcher/` | ClientLauncher do OpenMU (**não versionado**) | — |
+| Pasta | Conteúdo | Linguagem | Versionado |
+|---|---|---|---|
+| `server/` | Servidor OpenMU (snapshot de MUnique/OpenMU @ `da42d4a4`) | C# / .NET 10 | ✅ |
+| `client-src/` | Cliente MuMain (snapshot de sven-n/MuMain @ `e426b5df`) | C++ / CMake | ✅ |
+| `launcher-src/` | MuLipex Launcher (feito do zero) | Rust + Tauri 2 | ✅ |
+| `site/` | Site com auth (Breeze/Blade), rankings, registro integrado | PHP / Laravel 12 | ✅ |
+| `client-game/` | Cliente jogável — binários + assets Webzen | — | ❌ local |
+| `launcher/` | ClientLauncher antigo do OpenMU (substituído pelo nosso) | — | ❌ local |
 
-`client-game/` e `launcher/` existem só na máquina local; nunca commitar (assets
-proprietários da Webzen e arquivos >100MB).
+`client-game/` e `launcher/` nunca commitar (assets proprietários da Webzen, >100MB).
+O `.env` do site nunca commitar (só o `.env.example`).
+
+## Portas
+
+| Serviço | Porta |
+|---|---|
+| Site (Laravel/Sail) | http://localhost:8080 |
+| Mailpit (e-mails de dev) | http://localhost:8025 |
+| Painel admin do jogo | http://localhost:5000 |
+| Banco do jogo (Docker `openmu-db`, postgres 16) | 5432 (senha `admin`) |
+| Banco do site (Sail pgsql) | 5433 |
+| ConnectServer | 44405 (cliente original) / 44406 (cliente MuMain) |
+| GameServers | 55901–55906 |
 
 ## Como rodar
 
-1. Banco: container Docker `openmu-db` (PostgreSQL 16, porta 5432, user `postgres`, senha `admin`).
-   Se não estiver rodando: `docker start openmu-db`
-2. Servidor: `server\src\Startup\bin\Debug\MUnique.OpenMU.Startup.exe -autostart -resolveIP:loopback`
-   - Painel admin: http://localhost:5000
-   - ConnectServer: porta 44405 (cliente original) e 44406 (cliente MuMain)
-3. Cliente: `launcher\MUnique.OpenMU.ClientLauncher.exe` → entrada "MuMain Open Source" (44406)
-4. Contas de teste: `test0`–`test9`, `test300`, `test400`, `testgm` — senha igual ao usuário
+1. **Banco do jogo:** `docker start openmu-db` (se não estiver rodando)
+2. **Servidor:** `server\src\Startup\bin\Debug\MUnique.OpenMU.Startup.exe -autostart -resolveIP:loopback`
+3. **Site:** na pasta `site`: `docker compose up -d` (containers `laravel.test`, `pgsql`, `mailpit`)
+4. **Jogar:** `launcher-src\src-tauri\target\debug\launcher-src.exe` (ou o launcher antigo em `launcher\`)
+   → entrada "MuLipex (local)" porta 44406 → JOGAR
+5. Contas de teste do jogo: `test0`–`test9`, `test300`, `test400`, `testgm` (senha = usuário)
 
 ## Como compilar
 
-- **Servidor:** `dotnet build server\src\MUnique.OpenMU.sln` (precisa de Node.js no PATH)
-- **Cliente C++:** na pasta `client-src`: `cmake --preset windows-x86` e depois
-  `cmake --build --preset windows-x86-release`. Copiar o `Main.exe` resultante para `client-game\`.
-- **Biblioteca de rede do cliente** (C#, Native AOT):
+- **Servidor:** `dotnet build server\src\MUnique.OpenMU.sln` (Node.js precisa estar no PATH)
+- **Cliente C++:** na pasta `client-src`: `cmake --preset windows-x86` + `cmake --build --preset windows-x86-release`;
+  copiar `Main.exe` para `client-game\` (ainda não validado localmente — usamos build do CI via nightly.link)
+- **Biblioteca de rede do cliente** (C#, Native AOT, OBRIGATÓRIA para o cliente conectar):
   `dotnet publish client-src\ClientLibrary\MUnique.Client.Library.csproj -c Release -r win-x86 -p:PlatformTarget=x86`
-  e copiar `MUnique.Client.Library.dll` para `client-game\`.
-  - Precisa do VS Build Tools (C++) instalado e do `vswhere.exe` no PATH
-    (`C:\Program Files (x86)\Microsoft Visual Studio\Installer`).
+  → copiar `MUnique.Client.Library.dll` para `client-game\`.
+  Requer VS Build Tools (C++) e `C:\Program Files (x86)\Microsoft Visual Studio\Installer` no PATH (vswhere).
+- **Launcher:** na pasta `launcher-src\src-tauri`: `cargo build` (release: `cargo tauri build`)
+- **Site (assets):** na pasta `site`: `npm run build` (rodar após mudar views/CSS)
 
-## Armadilhas conhecidas
+## Integração site ↔ jogo
 
-- O `Main.exe` do cliente é **32-bit (x86)** — a biblioteca de rede e o runtime .NET
-  precisam ser x86 também. Sem a `MUnique.Client.Library.dll` correta ao lado do
-  Main.exe, o cliente abre mas mostra "Failed to connect".
-- A build Debug do servidor grava caminhos absolutos (static web assets do painel
-  admin) — se mover a pasta do projeto, recompilar o servidor.
-- Para jogo local o servidor deve rodar com `-resolveIP:loopback` (o cliente conecta
-  em `127.127.127.127`; `127.0.0.1` é bloqueado pelo cliente).
-- Binários pré-compilados antigos do MuMain (FAQ do Discord, dez/2023) estão
-  quebrados — compilar do código ou usar artefatos recentes do CI.
+- O Laravel tem duas conexões: `pgsql` (banco do site) e `openmu` (banco do jogo,
+  `host.docker.internal:5432`, config em `site/config/database.php`).
+- **Registro no site cria a conta do jogo**: `App\Services\GameAccountService` insere em
+  `data."Account"` com hash bcrypt do PHP (`$2y$`), que o OpenMU (BCrypt.Net) valida
+  nativamente. Campo `game_login` (4–10 chars `[a-z0-9]`) no formulário e na tabela users.
+  Vault pode ficar NULL — o jogo cria sob demanda.
+- **Rankings**: level vem de `data."StatAttribute"` join `config."AttributeDefinition"`
+  (Designation = 'Level'); não existe coluna Level em Character.
+- Verificação de e-mail obrigatória (MustVerifyEmail) + throttle 6/min no registro.
+
+## Armadilhas conhecidas (aprendidas na prática)
+
+- **Cliente Main.exe é 32-bit (x86)**: biblioteca de rede e runtime .NET precisam ser x86.
+  Sem a `MUnique.Client.Library.dll` ao lado do Main.exe → abre mas "Failed to connect".
+- **Build Debug do servidor grava caminhos absolutos** (static web assets do painel):
+  se mover a pasta, recompilar (`dotnet build`).
+- **Jogo local exige `-resolveIP:loopback`** — cliente conecta em `127.127.127.127`
+  (`127.0.0.1` é bloqueado pelo cliente).
+- **Sail no Windows**: `.env` precisa de `WWWUSER=1000` e `WWWGROUP=1000` (sem isso o
+  build da imagem falha em groupadd). Se der erro 500 "tempnam" após recriar containers:
+  `docker compose exec -u root laravel.test chmod -R 777 storage bootstrap/cache`
+- **Binários antigos do MuMain (FAQ Discord, dez/2023) estão quebrados** — usar build
+  recente do CI (nightly.link/sven-n/MuMain) ou compilar do código.
+- **psql via PowerShell**: aspas duplas em `-c` são mangleadas; salvar a query em arquivo
+  e usar `Get-Content query.sql -Raw | docker exec -i openmu-db psql -U postgres -d openmu`.
+
+## Checklist antes de ir para produção (pendente)
+
+- `APP_DEBUG=false` no site; senhas fortes nos dois bancos
+- Usuário de banco restrito para a conexão `openmu` do site (INSERT Account + SELECT rankings)
+- HTTPS (Let's Encrypt); mail real (trocar Mailpit nas MAIL_*)
+- Servidor com `-resolveIP:<ip-público>`; portas do jogo abertas no firewall
+- Desativar contas de teste; proteger painel admin (deploy/ do OpenMU já tem exemplos)
 
 ## Convenções
 
 - Commits em português.
-- Mudanças de mecânica/balanceamento → `server/` (preferir configuração pelo painel
-  admin quando possível; dados iniciais em `server/src/Persistence/Initialization`).
-- Mudanças visuais/UI do jogo → `client-src/` (ex.: mini-mapa em
+- Mecânica/balanceamento → `server/` (preferir painel admin; dados iniciais em
+  `server/src/Persistence/Initialization`).
+- Visual/UI do jogo → `client-src/` (ex.: mini-mapa em
   `src/source/UI/NewUI/HUD/NewUIMiniMap.cpp`, teclas em `NewUIHotKey.cpp`).
+- Site: Blade + Tailwind (tema dark/dourado da home: bg `#12100e`, dourado `#c9a24b`).
