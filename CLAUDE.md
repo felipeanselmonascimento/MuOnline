@@ -94,6 +94,28 @@ O `.env` do site nunca commitar (só o `.env.example`).
 - Servidor com `-resolveIP:<ip-público>`; portas do jogo abertas no firewall
 - Desativar contas de teste; proteger painel admin (deploy/ do OpenMU já tem exemplos)
 
+## Mini-mapa customizado (feature própria, jul/2026)
+
+O Tab abre um painel quadrado 340x340 no topo direito (constantes `MMP_*` em
+`client-src/src/source/UI/NewUI/HUD/NewUIMiniMap.cpp`). Features além do original:
+
+- **Bolinhas vermelhas de spawn de monstros** com nome no hover. Dados por mapa em
+  arquivo texto: `Data\Local\MonsterSpots_World<N>.txt` (formato: `X Y Nome` por linha,
+  coordenadas de tile 0-255). Cópia versionada em `client-src/mulipex-data/`; a cópia
+  ativa fica em `client-game\Data\Local\`. Sem recompilação para editar.
+- **Zoom com roda do mouse**: 6 níveis (`m_Lenth` 240–1800); nível 0 = overview do mapa
+  inteiro ancorado no centro do mapa; demais níveis centrados no herói.
+- **Auto-walk**: clique direito no mapa calcula rota real (BFS 8-direções sobre
+  `TerrainWall`, sem corner-cutting) em `client-src/src/source/GameLogic/AutoWalk.cpp`,
+  desenha tracejado pela rota e o herói segue por segmentos de ~9 tiles
+  (`PathFinding2` + `SendMove`, hook por frame em `MoveHero()`). Botão esquerdo cancela;
+  troca de mapa/morte cancela; desvio grande da rota recalcula.
+- O mini-mapa é desenhado com **rotação de 45°** (para alinhar com a câmera isométrica);
+  toda conversão clique↔tile passa por `GetViewAnchor`/`MouseToTile` — mudanças de
+  layout devem manter essas funções consistentes com o render.
+- Cuidado com `RenderColor`: desliga texturização; restaurar com
+  `DisableAlphaBlend(); EnableAlphaTest();` antes de desenhar botões/imagens.
+
 ## Convenções
 
 - Commits em português.

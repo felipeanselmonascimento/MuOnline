@@ -1,4 +1,6 @@
 # Build outputs
+# (client-src/src/bin são os assets do jogo — vêm do repo upstream do MuMain;
+#  nossos dados próprios do cliente ficam versionados em client-src/mulipex-data)
 [Bb]in/
 [Oo]bj/
 out/

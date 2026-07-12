@@ -14,9 +14,21 @@
 #include "UI/NewUI/Widgets/NewUIButton.h"
 #include "UI/NewUI/Inventory/NewUIMyInventory.h"
 #include "GameLogic/Items/CSItemOption.h"
+#include "GameLogic/AutoWalk.h"
 #include "World/MapInfra/MapManager.h"
+#include "Core/Math/ZzzMathLib.h"
 
 extern BYTE m_OccupationState;
+
+// Square mini-map panel, anchored to the top-right corner (REFERENCE 640x480 space).
+namespace
+{
+    constexpr int MMP_W = 340;
+    constexpr int MMP_H = 340;
+    constexpr int MMP_MARGIN = 10;
+    constexpr int MMP_X = 640 - MMP_W - MMP_MARGIN;
+    constexpr int MMP_Y = MMP_MARGIN;
+}
 
 using namespace SEASON3B;
 
@@ -51,19 +63,21 @@ bool SEASON3B::CNewUIMiniMap::Create(CNewUIManager* pNewUIMng, int x, int y)
 
     SetPos(x, y);
 
-    m_Lenth[0].x = 800;
-    m_Lenth[1].x = 1000;
-    m_Lenth[2].x = 1200;
-    m_Lenth[3].x = 1400;
-    m_Lenth[4].x = 1600;
+    // Level 0 fits the whole rotated map inside the panel (overview mode);
+    // the other levels are hero-centered zoom steps.
+    m_Lenth[0].x = 240;
+    m_Lenth[1].x = 500;
+    m_Lenth[2].x = 800;
+    m_Lenth[3].x = 1100;
+    m_Lenth[4].x = 1400;
     m_Lenth[5].x = 1800;
-    m_Lenth[0].y = 800;
-    m_Lenth[1].y = 1000;
-    m_Lenth[2].y = 1200;
-    m_Lenth[3].y = 1400;
-    m_Lenth[4].y = 1600;
+    m_Lenth[0].y = 240;
+    m_Lenth[1].y = 500;
+    m_Lenth[2].y = 800;
+    m_Lenth[3].y = 1100;
+    m_Lenth[4].y = 1400;
     m_Lenth[5].y = 1800;
-    m_MiniPos = 0;
+    m_MiniPos = 2;
     m_bSuccess = false;
     return true;
 }
@@ -100,7 +114,7 @@ void SEASON3B::CNewUIMiniMap::Release()
 
 void SEASON3B::CNewUIMiniMap::SetPos(int x, int y)
 {
-    m_BtnExit.ChangeButtonInfo(REFERENCE_WIDTH - 27, 3, 30, 25);
+    m_BtnExit.ChangeButtonInfo(MMP_X + MMP_W - 27, MMP_Y + 3, 30, 25);
 }
 
 void SEASON3B::CNewUIMiniMap::SetBtnPos(int Num, float x, float y, float nx, float ny)
@@ -133,13 +147,20 @@ bool SEASON3B::CNewUIMiniMap::Render()
         return m_bSuccess;
 
     EnableAlphaTest();
-    RenderColor(0, 0, REFERENCE_WIDTH, 430, 0.85f, 1);
+    RenderColor(MMP_X, MMP_Y, MMP_W, MMP_H, 0.85f, 1);
     DisableAlphaBlend();
     EnableAlphaTest();
     glColor4f(1.f, 1.f, 1.f, 1.f);
 
-    auto Ty = (float)(((float)Hero->PositionX / 256.f) * m_Lenth[m_MiniPos].y);
-    auto Tx = (float)(((float)Hero->PositionY / 256.f) * m_Lenth[m_MiniPos].x);
+    // Clip the rotated map (and its dots/route) to the square panel.
+    float kx = (float)WindowWidth / REFERENCE_WIDTH;
+    float ky = (float)WindowHeight / REFERENCE_HEIGHT;
+    glEnable(GL_SCISSOR_TEST);
+    glScissor((GLint)(MMP_X * kx), (GLint)(WindowHeight - ((MMP_Y + MMP_H) * ky)), (GLsizei)(MMP_W * kx), (GLsizei)(MMP_H * ky));
+
+    float Ty = 0.f;
+    float Tx = 0.f;
+    GetViewAnchor((float)m_Lenth[m_MiniPos].x, (float)m_Lenth[m_MiniPos].y, Tx, Ty);
     float Ty1;
     float Tx1;
     float uvxy = (41.7f / 64.f);
@@ -169,29 +190,39 @@ bool SEASON3B::CNewUIMiniMap::Render()
             else
                 if (m_Mini_Map_Data[i].Kind == 2)
                     RenderPointRotate(IMAGE_MINIMAP_INTERFACE + 4, Tx1, Ty1, NpcWidthP, NpcWidthP, m_Lenth[m_MiniPos].x - Tx, m_Lenth[m_MiniPos].y - Ty, m_Lenth[m_MiniPos].x, m_Lenth[m_MiniPos].y, Rot, Rot_Loc, 17.5f / 32.f, 17.5f / 32.f, 100 + i);
+                else if (m_Mini_Map_Data[i].Kind == 3) // monster spawn spot (red dot)
+                {
+                    glColor4f(1.f, 0.25f, 0.25f, 1.f);
+                    RenderPointRotate(IMAGE_MINIMAP_INTERFACE + 5, Tx1, Ty1, NpcWidth, NpcWidth, m_Lenth[m_MiniPos].x - Tx, m_Lenth[m_MiniPos].y - Ty, m_Lenth[m_MiniPos].x, m_Lenth[m_MiniPos].y, Rot, Rot_Loc, 17.5f / 32.f, 17.5f / 32.f, i);
+                    glColor4f(1.f, 1.f, 1.f, 1.f);
+                }
         }
         else
             break;
     }
 
-    float Ch_wid = 12;
-    RenderImage(IMAGE_MINIMAP_INTERFACE + 3, 325, 230, Ch_wid, Ch_wid, 0.f, 0.f, 17.5f / 32.f, 17.5f / 32.f);
+    RenderAutoWalkRoute((float)m_Lenth[m_MiniPos].x, (float)m_Lenth[m_MiniPos].y, Tx, Ty, Rot);
 
-    for (i = 0; i < 25; i++)
-    {
-        RenderImage(IMAGE_MINIMAP_INTERFACE + 2, i * Ui_wid, 0, Ui_wid, Ui_Hig, 0.f, 1.f, uvxy, -uvxy_Line);
-        RenderImage(IMAGE_MINIMAP_INTERFACE + 2, i * Ui_wid, 430 - Ui_Hig, Ui_wid, Ui_Hig, 0.f, 0.f, uvxy, uvxy_Line);
-    }
-    for (i = 0; i < 20; i++)
-    {
-        RenderBitmapRotate(IMAGE_MINIMAP_INTERFACE + 2, (Ui_Hig / 2.f), i * (Ui_wid - 3.f), Ui_wid, Ui_Hig, -90.f, 0.f, 0.f, uvxy, uvxy_Line);
-        RenderBitmapRotate(IMAGE_MINIMAP_INTERFACE + 2, REFERENCE_WIDTH - (Ui_Hig / 2.f), i * (Ui_wid - 3.f), Ui_wid, Ui_Hig, 90.f, 0.f, 0.f, uvxy, uvxy_Line);
-    }
+    // Hero marker at his actual map position (moves across the map in overview mode).
+    float HeroTy = ((float)Hero->PositionX / 256.f) * m_Lenth[m_MiniPos].y;
+    float HeroTx = ((float)Hero->PositionY / 256.f) * m_Lenth[m_MiniPos].x;
+    RenderPointRotate(IMAGE_MINIMAP_INTERFACE + 3, HeroTx, HeroTy, 12, 12, m_Lenth[m_MiniPos].x - Tx, m_Lenth[m_MiniPos].y - Ty, m_Lenth[m_MiniPos].x, m_Lenth[m_MiniPos].y, Rot, 0.f, 17.5f / 32.f, 17.5f / 32.f, -1);
 
-    RenderImage(IMAGE_MINIMAP_INTERFACE + 1, 0, 0, Ui_wid, Ui_wid, 0.f, 0.f, uvxy, uvxy);
-    RenderImage(IMAGE_MINIMAP_INTERFACE + 1, REFERENCE_WIDTH - Ui_wid, 0, Ui_wid, Ui_wid, uvxy, 0.f, -uvxy, uvxy);
-    RenderImage(IMAGE_MINIMAP_INTERFACE + 1, 0, 430 - Ui_wid, Ui_wid, Ui_wid, 0.f, uvxy, uvxy, -uvxy);
-    RenderImage(IMAGE_MINIMAP_INTERFACE + 1, REFERENCE_WIDTH - Ui_wid, 430 - Ui_wid, Ui_wid, Ui_wid, uvxy, uvxy, -uvxy, -uvxy);
+    glDisable(GL_SCISSOR_TEST);
+
+    // Simple frame around the square panel.
+    EnableAlphaTest();
+    glColor4f(0.79f, 0.63f, 0.29f, 1.f);
+    RenderColor(MMP_X - 2, MMP_Y - 2, MMP_W + 4, 2, 1.f, 1);
+    RenderColor(MMP_X - 2, MMP_Y + MMP_H, MMP_W + 4, 2, 1.f, 1);
+    RenderColor(MMP_X - 2, MMP_Y, 2, MMP_H, 1.f, 1);
+    RenderColor(MMP_X + MMP_W, MMP_Y, 2, MMP_H, 1.f, 1);
+
+    // RenderColor draws untextured quads; restore the textured state so the
+    // exit button (mini_map_ui_cancel.tga) renders with its image again.
+    DisableAlphaBlend();
+    EnableAlphaTest();
+    glColor4f(1.f, 1.f, 1.f, 1.f);
 
     m_BtnExit.Render(true);
 
@@ -277,6 +308,161 @@ void SEASON3B::CNewUIMiniMap::LoadImages(const wchar_t* Filename)
 
         delete[] Buffer;
     }
+
+    LoadMonsterSpots(Filename);
+}
+
+void SEASON3B::CNewUIMiniMap::LoadMonsterSpots(const wchar_t* WorldName)
+{
+    wchar_t Fname[300];
+    mu_swprintf(Fname, L"Data\\Local\\MonsterSpots_%ls.txt", WorldName);
+    FILE* fp = _wfopen(Fname, L"rt");
+    if (fp == NULL)
+    {
+        return;
+    }
+
+    int slot = 0;
+    while (slot < MAX_MINI_MAP_DATA && m_Mini_Map_Data[slot].Kind > 0)
+    {
+        slot++;
+    }
+
+    char line[256];
+    while (slot < MAX_MINI_MAP_DATA && fgets(line, sizeof(line), fp) != NULL)
+    {
+        int x = 0, y = 0;
+        char name[128] = "";
+        if (sscanf(line, "%d %d %127[^\r\n]", &x, &y, name) >= 2)
+        {
+            m_Mini_Map_Data[slot].Kind = 3;
+            m_Mini_Map_Data[slot].Location[0] = x;
+            m_Mini_Map_Data[slot].Location[1] = y;
+            m_Mini_Map_Data[slot].Rotation = 0;
+            CMultiLanguage::ConvertFromUtf8(m_Mini_Map_Data[slot].Name, name);
+            slot++;
+        }
+    }
+
+    fclose(fp);
+}
+
+void SEASON3B::CNewUIMiniMap::RenderAutoWalkRoute(float W, float H, float Tx, float Ty, float Rot)
+{
+    if (!AutoWalk::g_bActive)
+    {
+        return;
+    }
+
+    // Dashed line following the actual computed route (skips walls/buildings),
+    // starting from the hero's current progress along it.
+    float TyT = ((float)AutoWalk::g_iTargetX / 256.f) * H;
+    float TxT = ((float)AutoWalk::g_iTargetY / 256.f) * W;
+
+    glColor4f(1.f, 0.85f, 0.3f, 0.9f);
+    for (size_t s = AutoWalk::g_iProgress; s < AutoWalk::g_Route.size(); s += 5)
+    {
+        float ix = ((float)AutoWalk::g_Route[s].second / 256.f) * W;
+        float iy = ((float)AutoWalk::g_Route[s].first / 256.f) * H;
+        RenderPointRotate(IMAGE_MINIMAP_INTERFACE + 5, ix, iy, 5, 5, W - Tx, H - Ty, W, H, Rot, 0.f, 17.5f / 32.f, 17.5f / 32.f, -1);
+    }
+
+    glColor4f(1.f, 0.2f, 0.2f, 1.f);
+    RenderPointRotate(IMAGE_MINIMAP_INTERFACE + 5, TxT, TyT, 12, 12, W - Tx, H - Ty, W, H, Rot, 0.f, 17.5f / 32.f, 17.5f / 32.f, -1);
+    glColor4f(1.f, 1.f, 1.f, 1.f);
+}
+
+void SEASON3B::CNewUIMiniMap::GetViewAnchor(float W, float H, float& Tx, float& Ty)
+{
+    if (m_MiniPos == 0)
+    {
+        // Overview: anchor at the map center, so the whole map stays visible.
+        Tx = W * 0.5f;
+        Ty = H * 0.5f;
+    }
+    else
+    {
+        Ty = ((float)Hero->PositionX / 256.f) * H;
+        Tx = ((float)Hero->PositionY / 256.f) * W;
+    }
+
+    // The legacy transform projects the anchor onto the screen center; shift it
+    // so the anchor lands on the center of our top-right panel instead.
+    float kx = (float)WindowWidth / REFERENCE_WIDTH;
+    float ky = (float)WindowHeight / REFERENCE_HEIGHT;
+
+    vec3_t Angle, e1, e2, r1, r2;
+    float Matrix[3][4];
+    Vector(0.f, 0.f, 45.f, Angle);
+    AngleMatrix(Angle, Matrix);
+    Vector(1.f, 0.f, 0.f, e1);
+    Vector(0.f, 1.f, 0.f, e2);
+    VectorRotate(e1, Matrix, r1);
+    VectorRotate(e2, Matrix, r2);
+
+    float targetX = (MMP_X + (MMP_W * 0.5f)) * kx;
+    float targetY = (float)WindowHeight - ((MMP_Y + (MMP_H * 0.5f)) * ky);
+    float Dx = targetX - (25.f + (WindowWidth / 2.f));
+    float Dy = targetY - (WindowHeight / 2.f);
+
+    float px = r1[0] * Dx + r1[1] * Dy;
+    float py = r2[0] * Dx + r2[1] * Dy;
+
+    Tx -= px / kx;
+    Ty += py / ky;
+}
+
+bool SEASON3B::CNewUIMiniMap::MouseToTile(int mx, int my, int& outTileX, int& outTileY)
+{
+    // Numerically inverts the transform used by RenderPointRotate, so a click on
+    // the rotated mini-map resolves to the tile under the cursor.
+    float W = (float)m_Lenth[m_MiniPos].x;
+    float H = (float)m_Lenth[m_MiniPos].y;
+    if (W <= 0.f || H <= 0.f)
+    {
+        return false;
+    }
+
+    float kx = (float)WindowWidth / REFERENCE_WIDTH;
+    float ky = (float)WindowHeight / REFERENCE_HEIGHT;
+
+    // Same 45 degree rotation base as the render path.
+    vec3_t Angle, e1, e2, r1, r2;
+    float Matrix[3][4];
+    Vector(0.f, 0.f, 45.f, Angle);
+    AngleMatrix(Angle, Matrix);
+    Vector(1.f, 0.f, 0.f, e1);
+    Vector(0.f, 1.f, 0.f, e2);
+    VectorRotate(e1, Matrix, r1);
+    VectorRotate(e2, Matrix, r2);
+
+    // Mouse (REFERENCE space, top-left origin) -> GL window space (bottom-left origin).
+    float sx = mx * kx;
+    float sy = (float)WindowHeight - (my * ky);
+    float vx = sx - 25.f - (WindowWidth / 2.f);
+    float vy = sy - (WindowHeight / 2.f);
+
+    // p = R^T * v (rotation is orthonormal).
+    float px = r1[0] * vx + r1[1] * vy;
+    float py = r2[0] * vx + r2[1] * vy;
+
+    float Ty = 0.f;
+    float Tx = 0.f;
+    GetViewAnchor(W, H, Tx, Ty);
+
+    float Tx1 = Tx + (px / kx);
+    float Ty1 = Ty - (py / ky);
+
+    int tileY = (int)((Tx1 * 256.f / W) + 0.5f);
+    int tileX = (int)((Ty1 * 256.f / H) + 0.5f);
+    if (tileX < 0 || tileX > 255 || tileY < 0 || tileY > 255)
+    {
+        return false;
+    }
+
+    outTileX = tileX;
+    outTileY = tileY;
+    return true;
 }
 
 void SEASON3B::CNewUIMiniMap::UnloadImages()
@@ -294,6 +480,40 @@ bool SEASON3B::CNewUIMiniMap::UpdateMouseEvent()
         return true;
     }
 
+    // Mouse wheel zooms the map through the 6 predefined m_Lenth levels.
+    if (MouseWheel != 0)
+    {
+        const int wheel = MouseWheel;
+        MouseWheel = 0; // consume, so the camera doesn't zoom while the map is open
+
+        m_MiniPos += (wheel > 0) ? 1 : -1;
+        if (m_MiniPos < 0)
+        {
+            m_MiniPos = 0;
+        }
+        else if (m_MiniPos > 5)
+        {
+            m_MiniPos = 5;
+        }
+    }
+
+    if (IsPress(VK_RBUTTON) && CheckMouseIn(MMP_X, MMP_Y, MMP_W, MMP_H))
+    {
+        int tileX = 0, tileY = 0;
+        if (MouseToTile(MouseX, MouseY, tileX, tileY))
+        {
+            if (AutoWalk::Start(tileX, tileY))
+            {
+                PlayBuffer(SOUND_CLICK01);
+            }
+            else
+            {
+                PlayBuffer(SOUND_CLICK01); // no walkable route (wall/water) - just feedback, no walk
+            }
+        }
+        return false;
+    }
+
     if (IsPress(VK_LBUTTON))
     {
         ret = Check_Mouse(MouseX, MouseY);
@@ -303,7 +523,7 @@ bool SEASON3B::CNewUIMiniMap::UpdateMouseEvent()
         }
     }
 
-    if (CheckMouseIn(0, 0, REFERENCE_WIDTH, 430))
+    if (CheckMouseIn(MMP_X - 2, MMP_Y - 2, MMP_W + 4, MMP_H + 4))
     {
         return false;
     }
@@ -318,6 +538,12 @@ bool SEASON3B::CNewUIMiniMap::Check_Mouse(int mx, int my)
 
 bool SEASON3B::CNewUIMiniMap::Check_Btn(int mx, int my)
 {
+    // Tooltips only for dots inside the visible panel.
+    if (mx < MMP_X || mx > MMP_X + MMP_W || my < MMP_Y || my > MMP_Y + MMP_H)
+    {
+        return false;
+    }
+
     int i = 0;
     for (i = 0; i < MAX_MINI_MAP_DATA; i++)
     {

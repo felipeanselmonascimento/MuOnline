@@ -82,5 +82,9 @@ namespace SEASON3B
         void Render_Scroll();
         bool Check_Mouse(int mx, int my);
         bool Check_Btn(int mx, int my);
+        void LoadMonsterSpots(const wchar_t* WorldName);
+        bool MouseToTile(int mx, int my, int& outTileX, int& outTileY);
+        void GetViewAnchor(float W, float H, float& Tx, float& Ty);
+        void RenderAutoWalkRoute(float W, float H, float Tx, float Ty, float Rot);
     };
 }

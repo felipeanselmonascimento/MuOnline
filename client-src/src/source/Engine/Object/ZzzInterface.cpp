@@ -4,6 +4,7 @@
 #include "stdafx.h"
 #include "Core/Input/KeyState.h"
 #include "Core/Platform/Imm.h"
+#include "GameLogic/AutoWalk.h"
 #include "UI/Legacy/UIManager.h"
 #include "Render/Textures/ZzzOpenglUtil.h"
 #include "Render/Models/ZzzBMD.h"
@@ -2899,6 +2900,8 @@ void MoveHero()
 
     if (c->Object.Live == 0)
         return;
+
+    AutoWalk::Update();
 
     if (HandleHeroPositionSlide(c))
     {

@@ -1,0 +1,9 @@
+187 54 Bull Fighter
+203 167 Spider
+210 120 Budge Dragon
+160 45 Budge Dragon
+135 206 Lich
+150 215 Skeleton
+51 127 Hound
+60 180 Elite Bull Fighter
+34 45 Giant
