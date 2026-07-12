@@ -5,6 +5,7 @@ out/
 *.user
 .vs/
 .idea/
+/.vscode/
 
 # Cliente jogável e launcher (contém assets proprietários da Webzen — não versionar)
 client-game/
