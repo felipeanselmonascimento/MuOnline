@@ -99,6 +99,21 @@ return [
             'sslmode' => env('DB_SSLMODE', 'prefer'),
         ],
 
+        // Banco do servidor do jogo (OpenMU) — somente contas e rankings.
+        'openmu' => [
+            'driver' => 'pgsql',
+            'host' => env('OPENMU_DB_HOST', 'host.docker.internal'),
+            'port' => env('OPENMU_DB_PORT', '5432'),
+            'database' => env('OPENMU_DB_DATABASE', 'openmu'),
+            'username' => env('OPENMU_DB_USERNAME', 'postgres'),
+            'password' => env('OPENMU_DB_PASSWORD', 'admin'),
+            'charset' => 'utf8',
+            'prefix' => '',
+            'prefix_indexes' => true,
+            'search_path' => 'data,config',
+            'sslmode' => 'prefer',
+        ],
+
         'sqlsrv' => [
             'driver' => 'sqlsrv',
             'url' => env('DB_URL'),

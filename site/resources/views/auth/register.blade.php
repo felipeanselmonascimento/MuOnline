@@ -9,6 +9,13 @@
             <x-input-error :messages="$errors->get('name')" class="mt-2" />
         </div>
 
+        <!-- Login do jogo -->
+        <div class="mt-4">
+            <x-input-label for="game_login" value="Login do jogo (4-10 letras minúsculas/números)" />
+            <x-text-input id="game_login" class="block mt-1 w-full" type="text" name="game_login" :value="old('game_login')" required maxlength="10" pattern="[a-z0-9]{4,10}" />
+            <x-input-error :messages="$errors->get('game_login')" class="mt-2" />
+        </div>
+
         <!-- Email Address -->
         <div class="mt-4">
             <x-input-label for="email" :value="__('Email')" />
