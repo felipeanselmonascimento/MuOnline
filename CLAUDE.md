@@ -77,6 +77,14 @@ O `.env` do site nunca commitar (só o `.env.example`).
   recente do CI (nightly.link/sven-n/MuMain) ou compilar do código.
 - **psql via PowerShell**: aspas duplas em `-c` são mangleadas; salvar a query em arquivo
   e usar `Get-Content query.sql -Raw | docker exec -i openmu-db psql -U postgres -d openmu`.
+- **Cliente: lógica por-frame precisa de `* FPS_ANIMATION_FACTOR`** — o código original
+  assumia 25 fps fixos; o MuMain libera o FPS. Qualquer `valor += passo` por frame sem esse
+  fator roda rápido demais em FPS alto (ex.: fade do teleport, corrigido em `ZzzAI.cpp Alpha()`
+  e `ZzzInterface.cpp`). Ao ver efeito/animação "rápido demais", procurar essa classe de bug.
+- **Build do cliente C++**: rodar dentro do vcvars —
+  `cmd /c "call vcvarsall.bat x86 && cmake --preset windows-x86 && cmake --build --preset windows-x86-release"`.
+  Exige .NET 10 runtime **x86** instalado (o gerador ResxGen roda em 32-bit; sem ele a build
+  falha com app-launch-failed). Saída: `client-src\out\build\windows-x86\src\Release\Main.exe`.
 
 ## Checklist antes de ir para produção (pendente)
 
