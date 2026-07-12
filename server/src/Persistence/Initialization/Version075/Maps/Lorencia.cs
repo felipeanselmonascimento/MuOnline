@@ -71,6 +71,18 @@ internal class Lorencia : BaseMapInitializer
         yield return this.CreateMonsterSpawn(126, this.NpcDictionary[001], 008, 094, 011, 244, 45);
         yield return this.CreateMonsterSpawn(127, this.NpcDictionary[004], 008, 094, 011, 244, 45);
         yield return this.CreateMonsterSpawn(128, this.NpcDictionary[007], 008, 060, 011, 080, 15);
+
+        // MuLipex: grupos fixos de 6 monstros num raio de 5 tiles em volta de cada
+        // ponto marcado no mini-mapa (client-src/mulipex-data/MonsterSpots_World1.txt).
+        yield return this.CreateMonsterSpawn(130, this.NpcDictionary[000], 182, 192, 049, 059, 6); // Bull Fighter
+        yield return this.CreateMonsterSpawn(131, this.NpcDictionary[003], 198, 208, 162, 172, 6); // Spider
+        yield return this.CreateMonsterSpawn(132, this.NpcDictionary[002], 205, 215, 115, 125, 6); // Budge Dragon
+        yield return this.CreateMonsterSpawn(133, this.NpcDictionary[002], 155, 165, 040, 050, 6); // Budge Dragon
+        yield return this.CreateMonsterSpawn(134, this.NpcDictionary[006], 130, 140, 201, 211, 6); // Lich
+        yield return this.CreateMonsterSpawn(135, this.NpcDictionary[014], 145, 155, 210, 220, 6); // Skeleton
+        yield return this.CreateMonsterSpawn(136, this.NpcDictionary[001], 046, 056, 122, 132, 6); // Hound
+        yield return this.CreateMonsterSpawn(137, this.NpcDictionary[004], 055, 065, 175, 185, 6); // Elite Bull Fighter
+        yield return this.CreateMonsterSpawn(138, this.NpcDictionary[007], 029, 039, 040, 050, 6); // Giant
     }
 
     /// <inheritdoc />
@@ -86,7 +98,7 @@ internal class Lorencia : BaseMapInitializer
             bullFighter.ViewRange = 5;
             bullFighter.MoveDelay = new TimeSpan(400 * TimeSpan.TicksPerMillisecond);
             bullFighter.AttackDelay = new TimeSpan(1600 * TimeSpan.TicksPerMillisecond);
-            bullFighter.RespawnDelay = new TimeSpan(3 * TimeSpan.TicksPerSecond);
+            bullFighter.RespawnDelay = new TimeSpan(5 * TimeSpan.TicksPerSecond);
             bullFighter.Attribute = 2;
             bullFighter.NumberOfMaximumItemDrops = 1;
             var bullFighterAttributes = new Dictionary<AttributeDefinition, float>
@@ -123,7 +135,7 @@ internal class Lorencia : BaseMapInitializer
             hound.ViewRange = 5;
             hound.MoveDelay = new TimeSpan(400 * TimeSpan.TicksPerMillisecond);
             hound.AttackDelay = new TimeSpan(1600 * TimeSpan.TicksPerMillisecond);
-            hound.RespawnDelay = new TimeSpan(10 * TimeSpan.TicksPerSecond);
+            hound.RespawnDelay = new TimeSpan(5 * TimeSpan.TicksPerSecond);
             hound.Attribute = 2;
             hound.NumberOfMaximumItemDrops = 1;
         }
@@ -149,7 +161,7 @@ internal class Lorencia : BaseMapInitializer
             budgeDragon.ViewRange = 4;
             budgeDragon.MoveDelay = new TimeSpan(400 * TimeSpan.TicksPerMillisecond);
             budgeDragon.AttackDelay = new TimeSpan(2000 * TimeSpan.TicksPerMillisecond);
-            budgeDragon.RespawnDelay = new TimeSpan(3 * TimeSpan.TicksPerSecond);
+            budgeDragon.RespawnDelay = new TimeSpan(5 * TimeSpan.TicksPerSecond);
             budgeDragon.Attribute = 2;
             budgeDragon.NumberOfMaximumItemDrops = 1;
         }
@@ -175,7 +187,7 @@ internal class Lorencia : BaseMapInitializer
             spider.ViewRange = 5;
             spider.MoveDelay = new TimeSpan(400 * TimeSpan.TicksPerMillisecond);
             spider.AttackDelay = new TimeSpan(1800 * TimeSpan.TicksPerMillisecond);
-            spider.RespawnDelay = new TimeSpan(10 * TimeSpan.TicksPerSecond);
+            spider.RespawnDelay = new TimeSpan(5 * TimeSpan.TicksPerSecond);
             spider.Attribute = 2;
             spider.NumberOfMaximumItemDrops = 1;
         }
@@ -201,7 +213,7 @@ internal class Lorencia : BaseMapInitializer
             eliteBullFighter.ViewRange = 4;
             eliteBullFighter.MoveDelay = new TimeSpan(400 * TimeSpan.TicksPerMillisecond);
             eliteBullFighter.AttackDelay = new TimeSpan(1400 * TimeSpan.TicksPerMillisecond);
-            eliteBullFighter.RespawnDelay = new TimeSpan(10 * TimeSpan.TicksPerSecond);
+            eliteBullFighter.RespawnDelay = new TimeSpan(5 * TimeSpan.TicksPerSecond);
             eliteBullFighter.Attribute = 2;
             eliteBullFighter.NumberOfMaximumItemDrops = 1;
         }
@@ -228,7 +240,7 @@ internal class Lorencia : BaseMapInitializer
             lich.ViewRange = 7;
             lich.MoveDelay = new TimeSpan(400 * TimeSpan.TicksPerMillisecond);
             lich.AttackDelay = new TimeSpan(2000 * TimeSpan.TicksPerMillisecond);
-            lich.RespawnDelay = new TimeSpan(10 * TimeSpan.TicksPerSecond);
+            lich.RespawnDelay = new TimeSpan(5 * TimeSpan.TicksPerSecond);
             lich.Attribute = 2;
             lich.NumberOfMaximumItemDrops = 1;
             lich.AttackSkill = this.GameConfiguration.Skills.FirstOrDefault(s => s.Number == (short)SkillNumber.Meteorite);
@@ -255,7 +267,7 @@ internal class Lorencia : BaseMapInitializer
             giant.ViewRange = 3;
             giant.MoveDelay = new TimeSpan(400 * TimeSpan.TicksPerMillisecond);
             giant.AttackDelay = new TimeSpan(2200 * TimeSpan.TicksPerMillisecond);
-            giant.RespawnDelay = new TimeSpan(10 * TimeSpan.TicksPerSecond);
+            giant.RespawnDelay = new TimeSpan(5 * TimeSpan.TicksPerSecond);
             giant.Attribute = 2;
             giant.NumberOfMaximumItemDrops = 1;
         }
@@ -281,7 +293,7 @@ internal class Lorencia : BaseMapInitializer
             skeleton.ViewRange = 4;
             skeleton.MoveDelay = new TimeSpan(400 * TimeSpan.TicksPerMillisecond);
             skeleton.AttackDelay = new TimeSpan(1400 * TimeSpan.TicksPerMillisecond);
-            skeleton.RespawnDelay = new TimeSpan(10 * TimeSpan.TicksPerSecond);
+            skeleton.RespawnDelay = new TimeSpan(5 * TimeSpan.TicksPerSecond);
             skeleton.Attribute = 2;
             skeleton.NumberOfMaximumItemDrops = 1;
         }

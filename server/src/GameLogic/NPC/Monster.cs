@@ -263,6 +263,15 @@ public sealed class Monster : AttackableNpcBase, IAttackable, IAttacker, ISuppor
 
         var newX = this.Position.X + moveByX;
         var newY = this.Position.Y + moveByY;
+
+        // Keep roaming monsters inside their spawn area, so spawn groups don't drift away over time.
+        var area = this.SpawnArea;
+        if (!area.IsPoint())
+        {
+            newX = Math.Max(area.X1, Math.Min((int)area.X2, newX));
+            newY = Math.Max(area.Y1, Math.Min((int)area.Y2, newY));
+        }
+
         byte randx = (byte)Math.Min(0xFF, Math.Max(0, newX));
         byte randy = (byte)Math.Min(0xFF, Math.Max(0, newY));
 
