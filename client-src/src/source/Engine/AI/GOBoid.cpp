@@ -179,12 +179,7 @@ bool MoveMount(OBJECT* o, bool bForceRender)
         case MODEL_FENRIR_BLUE:
         case MODEL_FENRIR_RED:
         case MODEL_FENRIR_GOLD:
-            if ((TerrainWall[TERRAIN_INDEX_REPEAT((int)(o->Owner->Position[0] / TERRAIN_SCALE), (int)(o->Owner->Position[1] / TERRAIN_SCALE))] & TW_SAFEZONE) == TW_SAFEZONE && bForceRender == FALSE)
-            {
-                o->Alpha = 0.f;
-                break;
-            }
-
+            // MuLipex: mounts stay visible inside safezones (original hid them here).
             if (o->Owner->Teleport == TELEPORT_BEGIN || o->Owner->Teleport == TELEPORT)
             {
                 o->Alpha -= 0.1f;
@@ -320,13 +315,7 @@ bool MoveMount(OBJECT* o, bool bForceRender)
             }
             break;
         case MODEL_DARK_HORSE:
-            if ((TerrainWall[TERRAIN_INDEX_REPEAT((int)(o->Owner->Position[0] / TERRAIN_SCALE), (int)(o->Owner->Position[1] / TERRAIN_SCALE))] & TW_SAFEZONE) == TW_SAFEZONE
-                && bForceRender == FALSE)
-            {
-                o->Alpha = 0.f;
-                break;
-            }
-
+            // MuLipex: mounts stay visible inside safezones (original hid them here).
             b->BoneHead = 7;
 
             // Take riders position and angle:
@@ -494,13 +483,7 @@ bool MoveMount(OBJECT* o, bool bForceRender)
             break;
         case MODEL_PEGASUS:
         case MODEL_UNICON:
-            if ((TerrainWall[TERRAIN_INDEX_REPEAT((int)(o->Owner->Position[0] / TERRAIN_SCALE), (int)(o->Owner->Position[1] / TERRAIN_SCALE))] & TW_SAFEZONE) == TW_SAFEZONE
-                && bForceRender == FALSE)
-            {
-                o->Alpha = 0.f;
-                break;
-            }
-
+            // MuLipex: mounts stay visible inside safezones (original hid them here).
             if (o->Owner->Teleport == TELEPORT_BEGIN || o->Owner->Teleport == TELEPORT)
             {
                 o->Alpha -= 0.1f;

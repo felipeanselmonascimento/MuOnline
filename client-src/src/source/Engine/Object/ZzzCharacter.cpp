@@ -235,7 +235,7 @@ void SetPlayerStop(CHARACTER* c)
     OBJECT* o = &c->Object;
     if (c->Object.Type == MODEL_PLAYER)
     {
-        if (c->Helper.Type == MODEL_HORN_OF_FENRIR && !c->SafeZone)
+        if (c->Helper.Type == MODEL_HORN_OF_FENRIR)
         {
             if (gCharacterManager.GetBaseClass(c->Class) == CLASS_RAGEFIGHTER)//레이지파이터이면
             {
@@ -260,7 +260,7 @@ void SetPlayerStop(CHARACTER* c)
                     SetAction(&c->Object, PLAYER_FENRIR_STAND);
             }
         }
-        else if (c->Helper.Type == MODEL_DARK_HORSE_ITEM && !c->SafeZone)
+        else if (c->Helper.Type == MODEL_DARK_HORSE_ITEM)
         {
             if (c->Weapon[0].Type == -1 && c->Weapon[1].Type == -1)
                 SetAction(&c->Object, PLAYER_STOP_RIDE_HORSE);
@@ -272,7 +272,7 @@ void SetPlayerStop(CHARACTER* c)
             SetAction(&c->Object, PLAYER_DARKLORD_STAND);
         }
         else
-            if ((c->Helper.Type == MODEL_HORN_OF_UNIRIA || c->Helper.Type == MODEL_HORN_OF_DINORANT) && !c->SafeZone)
+            if ((c->Helper.Type == MODEL_HORN_OF_UNIRIA || c->Helper.Type == MODEL_HORN_OF_DINORANT))
             {
                 if (c->Weapon[0].Type == -1 && c->Weapon[1].Type == -1)
                     SetAction(&c->Object, PLAYER_STOP_RIDE);
@@ -537,7 +537,7 @@ void SetPlayerWalk(CHARACTER* c)
             Models[MODEL_PLAYER].Actions[PLAYER_DARKLORD_WALK].PlaySpeed *= 0.33f;
         }
 
-        if (c->Helper.Type == MODEL_HORN_OF_FENRIR && !c->SafeZone)
+        if (c->Helper.Type == MODEL_HORN_OF_FENRIR)
         {
             if (c->Run < FENRIR_RUN_DELAY)
             {
@@ -548,7 +548,7 @@ void SetPlayerWalk(CHARACTER* c)
                 SetAction_Fenrir_Run(c, &c->Object);
             }
         }
-        else if (c->Helper.Type == MODEL_DARK_HORSE_ITEM && !c->SafeZone)
+        else if (c->Helper.Type == MODEL_DARK_HORSE_ITEM)
         {
             SetAction(&c->Object, PLAYER_RUN_RIDE_HORSE);
         }
@@ -556,7 +556,7 @@ void SetPlayerWalk(CHARACTER* c)
         {
             SetAction(&c->Object, PLAYER_DARKLORD_WALK);
         }
-        else if (c->Helper.Type == MODEL_HORN_OF_UNIRIA && !c->SafeZone)
+        else if (c->Helper.Type == MODEL_HORN_OF_UNIRIA)
         {
             if (gCharacterManager.GetBaseClass(c->Class) == CLASS_RAGEFIGHTER)
             {
@@ -573,7 +573,7 @@ void SetPlayerWalk(CHARACTER* c)
                     SetAction(&c->Object, PLAYER_RUN_RIDE_WEAPON);
             }
         }
-        else if (c->Helper.Type == MODEL_HORN_OF_DINORANT && !c->SafeZone)   //  페가시아를 타고있음.
+        else if (c->Helper.Type == MODEL_HORN_OF_DINORANT)   //  페가시아를 타고있음.
         {
             if (gMapManager.WorldActive == WD_8TARKAN || gMapManager.WorldActive == WD_10HEAVEN || g_Direction.m_CKanturu.IsMayaScene())
             {
@@ -753,26 +753,26 @@ void SetPlayerWalk(CHARACTER* c)
     PlayMonsterSound(o);
     if (o->Type == MODEL_BALROG)
         PlayBuffer(SOUND_BONE2, o);
-    else if (gCharacterManager.GetBaseClass(c->Class) == CLASS_DARK_LORD && c->Helper.Type == MODEL_DARK_HORSE_ITEM && !c->SafeZone)
+    else if (gCharacterManager.GetBaseClass(c->Class) == CLASS_DARK_LORD && c->Helper.Type == MODEL_DARK_HORSE_ITEM)
     {
         PlayBuffer(static_cast<ESound>(SOUND_RUN_DARK_HORSE_1 + rand() % 3), o);
     }
-    else if (c->Helper.Type == MODEL_HORN_OF_FENRIR && !c->SafeZone
+    else if (c->Helper.Type == MODEL_HORN_OF_FENRIR
         && (c->Object.CurrentAction >= PLAYER_FENRIR_RUN && c->Object.CurrentAction <= PLAYER_FENRIR_RUN_ONE_LEFT_ELF))
     {
         PlayBuffer(static_cast<ESound>(SOUND_FENRIR_RUN_1 + rand() % 3), o);
     }
-    else if (c->Helper.Type == MODEL_HORN_OF_FENRIR && !c->SafeZone
+    else if (c->Helper.Type == MODEL_HORN_OF_FENRIR
         && (c->Object.CurrentAction >= PLAYER_FENRIR_WALK && c->Object.CurrentAction <= PLAYER_FENRIR_WALK_ONE_LEFT))
     {
         PlayBuffer(static_cast<ESound>(SOUND_FENRIR_RUN_1 + rand() % 2), o);
     }
-    else if (c->Helper.Type == MODEL_HORN_OF_FENRIR && !c->SafeZone
+    else if (c->Helper.Type == MODEL_HORN_OF_FENRIR
         && (c->Object.CurrentAction >= PLAYER_RAGE_FENRIR_RUN && c->Object.CurrentAction <= PLAYER_RAGE_FENRIR_RUN_ONE_LEFT))
     {
         PlayBuffer(static_cast<ESound>(SOUND_FENRIR_RUN_1 + rand() % 3), o);
     }
-    else if (c->Helper.Type == MODEL_HORN_OF_FENRIR && !c->SafeZone
+    else if (c->Helper.Type == MODEL_HORN_OF_FENRIR
         && (c->Object.CurrentAction >= PLAYER_RAGE_FENRIR_WALK && c->Object.CurrentAction <= PLAYER_RAGE_FENRIR_WALK_TWO_SWORD))
     {
         PlayBuffer(static_cast<ESound>(SOUND_FENRIR_RUN_1 + rand() % 2), o);
@@ -1026,7 +1026,7 @@ void SetPlayerHighBowAttack(CHARACTER* c)
     if (o->Type == MODEL_PLAYER)
     {
         SetAttackSpeed();
-        if ((c->Helper.Type == MODEL_HORN_OF_UNIRIA || c->Helper.Type == MODEL_HORN_OF_DINORANT) && !c->SafeZone)
+        if ((c->Helper.Type == MODEL_HORN_OF_UNIRIA || c->Helper.Type == MODEL_HORN_OF_DINORANT))
         {
             if (gCharacterManager.GetEquipedBowType(c) == BOWTYPE_BOW)
             {
@@ -1066,7 +1066,7 @@ void SetPlayerAttack(CHARACTER* c)
     {
         SetAttackSpeed();
 
-        if (c->Helper.Type == MODEL_HORN_OF_FENRIR && !c->SafeZone)
+        if (c->Helper.Type == MODEL_HORN_OF_FENRIR)
         {
             if (c->Weapon[0].Type >= MODEL_SPEAR && c->Weapon[0].Type < MODEL_DOUBLE_POLEAXE)
                 SetAction(&c->Object, PLAYER_FENRIR_ATTACK_SPEAR);
@@ -1097,11 +1097,11 @@ void SetPlayerAttack(CHARACTER* c)
                 SetAction(&c->Object, PLAYER_FENRIR_ATTACK_DARKLORD_SWORD);
             }
         }
-        else if (c->Helper.Type == MODEL_DARK_HORSE_ITEM && !c->SafeZone)
+        else if (c->Helper.Type == MODEL_DARK_HORSE_ITEM)
         {
             SetAction(&c->Object, PLAYER_ATTACK_RIDE_HORSE_SWORD);
         }
-        else if ((c->Helper.Type == MODEL_HORN_OF_UNIRIA || c->Helper.Type == MODEL_HORN_OF_DINORANT) && !c->SafeZone)
+        else if ((c->Helper.Type == MODEL_HORN_OF_UNIRIA || c->Helper.Type == MODEL_HORN_OF_DINORANT))
         {
             if (c->Weapon[0].Type >= MODEL_SPEAR && c->Weapon[0].Type < MODEL_DOUBLE_POLEAXE)
                 SetAction(&c->Object, PLAYER_ATTACK_RIDE_SPEAR);
@@ -1315,11 +1315,11 @@ void SetPlayerMagic(CHARACTER* c)
     if (o->Type == MODEL_PLAYER)
     {
         SetAttackSpeed();
-        if ((c->Helper.Type == MODEL_HORN_OF_UNIRIA || c->Helper.Type == MODEL_HORN_OF_DINORANT) && !c->SafeZone)
+        if ((c->Helper.Type == MODEL_HORN_OF_UNIRIA || c->Helper.Type == MODEL_HORN_OF_DINORANT))
         {
             SetAction(o, PLAYER_RIDE_SKILL);
         }
-        else if (c->Helper.Type == MODEL_HORN_OF_FENRIR && !c->SafeZone)
+        else if (c->Helper.Type == MODEL_HORN_OF_FENRIR)
         {
             SetAction(o, PLAYER_FENRIR_ATTACK_MAGIC);
         }
@@ -4528,7 +4528,7 @@ void MoveCharacter(CHARACTER* c, OBJECT* o)
             {
                 SetAction(o, PLAYER_ATTACK_RIDE_STRIKE);
             }
-            else if (c->Helper.Type == MODEL_HORN_OF_FENRIR && !c->SafeZone)
+            else if (c->Helper.Type == MODEL_HORN_OF_FENRIR)
             {
                 SetAction(o, PLAYER_FENRIR_ATTACK_DARKLORD_STRIKE);
             }
@@ -6290,7 +6290,7 @@ float CharacterMoveSpeed(CHARACTER* c)
             return Speed;
         }
 
-        if (c->Helper.Type == MODEL_HORN_OF_FENRIR && !c->SafeZone && !isholyitem)
+        if (c->Helper.Type == MODEL_HORN_OF_FENRIR && !isholyitem)
         {
             if (c->Run < FENRIR_RUN_DELAY / 2)
                 Speed = 15;
@@ -6304,7 +6304,7 @@ float CharacterMoveSpeed(CHARACTER* c)
                     Speed = 17;
             }
         }
-        else if (c->Helper.Type == MODEL_DARK_HORSE_ITEM && !c->SafeZone && !isholyitem)
+        else if (c->Helper.Type == MODEL_DARK_HORSE_ITEM && !isholyitem)
         {
             c->Run = 40;
             Speed = 17;
