@@ -116,6 +116,38 @@ O Tab abre um painel quadrado 340x340 no topo direito (constantes `MMP_*` em
 - Cuidado com `RenderColor`: desliga texturização; restaurar com
   `DisableAlphaBlend(); EnableAlphaTest();` antes de desenhar botões/imagens.
 
+## Jewel Bank (feature própria, jul/2026)
+
+Banco de joias por conta (compartilhado entre personagens). Tecla **J** (ou `/jbank`,
+`/banco`) abre/fecha a janela "Jewels Bank" (190x352, centralizada, frame prata
+padrão): 10 tipos de joia com ícone 3D, quantidade e seta dourada de saque (1);
+clicar na barra abre popup com campo de quantidade + Take/Close (saque em lote,
+máx. 999); "Deposit Jewels" deposita tudo do inventário.
+
+- **Servidor**: `Account.JewelBank` (ItemStorage, 1 item por tipo, `Durability` = contador)
+  + `GameLogic/PlayerActions/JewelBank/JewelBankService.cs` +
+  `JewelBankChatCommandPlugIn` (`/jbank | deposit | take <i> [qtd]`). Toda ação responde
+  a linha de sync `[JBANK] c1..c10` via blue message. O parser de chat commands NÃO
+  aceita `int?` (Convert.ChangeType) — usar `int` com 0 = ausente.
+- **Cliente**: `UI/NewUI/Inventory/NewUIJewelBank.cpp` (`INTERFACE_JEWEL_BANK`).
+  `ReceiveNotice` (WSclient.cpp) intercepta `[JBANK]` e alimenta a janela (não vai pro
+  chat); botões enviam subcomandos como chat público. Tecla J em `NewUIHotKey.cpp`;
+  comando em `CheckCommand` (ZzzInterface.cpp). Saque chega pelo pacote de loot (0x22)
+  — o "Obtained" é suprimido enquanto a janela está visível.
+- **Skin**: barras e seta dourada do MuPad em `client-game\Data\Local\JewelBank\`
+  (`jb_row/jb_arrow.OZT`, índices `BITMAP_JEWEL_BANK_BEGIN`); fontes TGA versionadas
+  em `client-src/mulipex-data/JewelBank/`. Frame = peças padrão `newui_item_back*`.
+
+Armadilhas de UI aprendidas nessa feature (valem para qualquer janela nova):
+- **Texturas são padded para potência de 2**: desenhar OZT com UV 0..1 encolhe a arte
+  (88px numa textura de 128). Usar `RenderImageStretch(img, x, y, w, h, 0, 0, imgW, imgH, cor)`.
+- **Itens 3D em UI renderizam num passe separado**: implementar `INewUI3DRenderObj`
+  + `Add3DRenderObj` (câmera `INVENTORY_CAMERA_Z_ORDER`); chamar `RenderItem3D` dentro
+  do `Render()` 2D corrompe o estado GL (barras pretas, ícone invisível).
+- **`RenderText` com string vazia desenha lixo** (reusa glifo anterior) — pular o call.
+- **Escala dos modelos de item é fixa por tipo** (tabela em `RenderObjectScreen`);
+  Gemstone estoura caixas pequenas — usar o param `fScaleMult` (MuLipex) do `RenderItem3D`.
+
 ## Assets: bancos externos e ferramenta de conversão
 
 **Ferramenta:** `tools/muimg.py` converte as imagens do MU para formatos editáveis e de

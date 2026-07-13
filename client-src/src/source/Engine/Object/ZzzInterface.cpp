@@ -1963,6 +1963,14 @@ bool CheckCommand(wchar_t* Text, bool bMacroText)
         }
         Name[iTextSize] = 0;
 
+        // MuLipex: "/jbank" (ou "/banco") abre/fecha a janela do Jewels Bank.
+        // Subcomandos ("/jbank deposit", "/jbank take N") seguem para o servidor.
+        if (wcsicmp(Text, L"/jbank") == 0 || wcsicmp(Text, L"/banco") == 0)
+        {
+            g_pNewUISystem->Toggle(SEASON3B::INTERFACE_JEWEL_BANK);
+            return true;
+        }
+
         if (!g_pNewUISystem->IsVisible(SEASON3B::INTERFACE_STORAGE))
         {
             if (wcscmp(Name, I18N::Game::Exchange) == 0 || wcscmp(Name, I18N::Game::Trade259) == 0 || wcsicmp(Text, L"/trade") == 0)

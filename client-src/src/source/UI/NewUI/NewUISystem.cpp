@@ -117,6 +117,7 @@ CNewUISystem::CNewUISystem()
     m_pNewGensRanking = nullptr;
 #endif //PBG_ADD_GENSRANKING
     m_pNewUnitedMarketPlaceWindow = nullptr;
+    m_pNewJewelBank = nullptr;
 }
 
 CNewUISystem::~CNewUISystem()
@@ -432,6 +433,12 @@ bool CNewUISystem::LoadMainSceneInterface()
     if (m_pNewMiniMap->Create(m_pNewUIMng, 0, 0) == false)
         return false;
 
+    // MuLipex: Jewels Bank centralizada na tela (190x310 no espaço 640x480).
+    m_pNewJewelBank = new CNewUIJewelBank;
+    if (m_pNewJewelBank->Create(m_pNewUI3DRenderMng, m_pNewUIMng,
+        (640 - CNewUIJewelBank::JB_WIDTH) / 2, (480 - CNewUIJewelBank::JB_HEIGHT) / 2) == false)
+        return false;
+
     m_pNewGoldBowman = new CNewUIGoldBowmanWindow;
     if (m_pNewGoldBowman->Create(m_pNewUIMng, PanelColumnX(1), 0) == false)
         return false;
@@ -602,6 +609,7 @@ void CNewUISystem::UnloadMainSceneInterface()
     SAFE_DELETE(m_pNewEmpireGuardianNPC);
     SAFE_DELETE(m_pNewEmpireGuardianTimer);
     SAFE_DELETE(m_pNewMiniMap);
+    SAFE_DELETE(m_pNewJewelBank);
     SAFE_DELETE(m_pNewItemMng);
 #ifdef PBG_MOD_STAMINA_UI
     SAFE_DELETE(m_pNewUIStamina);
@@ -1037,6 +1045,10 @@ void CNewUISystem::Show(DWORD dwKey)
         HideAllGroupA();
         g_pExchangeLuckyCoinWindow->OpenningProcess();
     }
+    else if (dwKey == INTERFACE_JEWEL_BANK)
+    {
+        m_pNewJewelBank->OpenningProcess();
+    }
     else if (dwKey == INTERFACE_DUELWATCH)
     {
         m_pNewDuelWatchWindow->OpeningProcess();
@@ -1467,6 +1479,10 @@ void CNewUISystem::Hide(DWORD dwKey)
             m_pNewUIMng->ShowInterface(INTERFACE_INVENTORY, false);
         }
     }
+    else if (dwKey == INTERFACE_JEWEL_BANK)
+    {
+        m_pNewJewelBank->ClosingProcess();
+    }
     else if (dwKey == INTERFACE_EXCHANGE_LUCKYCOIN)
     {
         m_pNewExchangeLuckyCoinWindow->ClosingProcess();
@@ -1631,6 +1647,7 @@ void CNewUISystem::HideAllGroupA()
         INTERFACE_UNITEDMARKETPLACE_NPC_JULIA,
 
         SEASON3B::INTERFACE_LUCKYITEMWND,
+        INTERFACE_JEWEL_BANK,
 
         0,
     };
@@ -1691,6 +1708,7 @@ void CNewUISystem::HideAllGroupB()
 #endif //PBG_ADD_GENSRANKING
         INTERFACE_UNITEDMARKETPLACE_NPC_JULIA,
         SEASON3B::INTERFACE_LUCKYITEMWND,
+        INTERFACE_JEWEL_BANK,
 
         0,
     };
@@ -2053,6 +2071,10 @@ void CNewUISystem::UpdateSendMoveInterface()
     {
         Hide(INTERFACE_EXCHANGE_LUCKYCOIN);
     }
+    if (IsVisible(INTERFACE_JEWEL_BANK))
+    {
+        Hide(INTERFACE_JEWEL_BANK);
+    }
     if (IsVisible(INTERFACE_UNITEDMARKETPLACE_NPC_JULIA))
     {
         Hide(INTERFACE_UNITEDMARKETPLACE_NPC_JULIA);
@@ -2364,6 +2386,11 @@ CNewUIExchangeLuckyCoin* CNewUISystem::GetUI_pNewExchangeLuckyCoin() const
 CNewUIMiniMap* CNewUISystem::GetUI_pNewUIMiniMap() const
 {
     return m_pNewMiniMap;
+}
+
+CNewUIJewelBank* CNewUISystem::GetUI_NewJewelBank() const
+{
+    return m_pNewJewelBank;
 }
 
 CNewUIDuelWatchWindow* CNewUISystem::GetUI_pNewDuelWatch() const

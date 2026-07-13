@@ -1929,6 +1929,18 @@ void ReceiveNotice(const BYTE* ReceiveBuffer)
     wchar_t Text[256]{};
     CMultiLanguage::ConvertFromUtf8(Text, Data->Notice);
 
+    // MuLipex: "[JBANK] c1 .. c10" is the Jewels Bank sync line — feed the
+    // window and keep it out of the system log.
+    if (Data->Result == 1 && wcsncmp(Text, L"[JBANK]", 7) == 0)
+    {
+        if (g_pJewelBankWnd != NULL)
+        {
+            g_pJewelBankWnd->OnServerSync(Text + 7);
+        }
+
+        return;
+    }
+
     if (Data->Result == 0)
     {
         UI::Notices::Create(Text, 0);
@@ -6072,13 +6084,18 @@ void ReceiveGetItem(std::span<const BYTE> ReceiveBuffer)
                 RequestInventorySync();
             }
 
-            wchar_t szItem[64] = { 0, };
-            int level = pickedItem->Level;
-            GetItemName(pickedItem->Type, level, szItem);
+            // MuLipex: saque do Jewels Bank chega pelo mesmo pacote do loot —
+            // não faz sentido anunciar "Obtained" para algo que já era do jogador.
+            if (!g_pNewUISystem->IsVisible(SEASON3B::INTERFACE_JEWEL_BANK))
+            {
+                wchar_t szItem[64] = { 0, };
+                int level = pickedItem->Level;
+                GetItemName(pickedItem->Type, level, szItem);
 
-            wchar_t szMessage[128];
-            mu_swprintf(szMessage, L"%ls %ls", szItem, I18N::Game::Obtained);
-            g_pSystemLogBox->AddText(szMessage, SEASON3B::TYPE_SYSTEM_MESSAGE);
+                wchar_t szMessage[128];
+                mu_swprintf(szMessage, L"%ls %ls", szItem, I18N::Game::Obtained);
+                g_pSystemLogBox->AddText(szMessage, SEASON3B::TYPE_SYSTEM_MESSAGE);
+            }
 
             int Type = pickedItem->Type;
             if (Type == ITEM_JEWEL_OF_BLESS || Type == ITEM_JEWEL_OF_SOUL || Type == ITEM_JEWEL_OF_LIFE || Type == ITEM_JEWEL_OF_CHAOS || Type == ITEM_JEWEL_OF_CREATION

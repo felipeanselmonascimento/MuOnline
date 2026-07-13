@@ -17,7 +17,7 @@ enum
     BITMAP_CURSOR,
     BITMAP_CURSOR_END = BITMAP_CURSOR_BEGIN + 10,
 
-    //. World Texture	0x00FF ~ 0x02FE (511°³)
+    //. World Texture	0x00FF ~ 0x02FE (511ï¿½ï¿½)
     BITMAP_MAPTILE_BEGIN = 30255,	// 255
 
     BITMAP_MAPTILE,
@@ -637,6 +637,10 @@ enum
 
     BITMAP_MINI_MAP_BEGIN,
     BITMAP_MINI_MAP_END = BITMAP_MINI_MAP_BEGIN + 10,
+
+    // MuLipex: Jewels Bank window (Data\Local\JewelBank\jb_*.OZT/OZJ)
+    BITMAP_JEWEL_BANK_BEGIN,
+    BITMAP_JEWEL_BANK_END = BITMAP_JEWEL_BANK_BEGIN + 5,
 
 #ifdef PBG_MOD_STAMINA_UI
     BITMAP_BLUE_STAMINA_FRAME,

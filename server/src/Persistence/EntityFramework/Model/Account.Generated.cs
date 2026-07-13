@@ -77,6 +77,32 @@ internal partial class Account : MUnique.OpenMU.DataModel.Entities.Account, IIde
         }
     }
 
+    /// <summary>
+    /// Gets or sets the identifier of <see cref="JewelBank"/>.
+    /// </summary>
+    public Guid? JewelBankId { get; set; }
+
+    /// <summary>
+    /// Gets the raw object of <see cref="JewelBank" />.
+    /// </summary>
+    [ForeignKey(nameof(JewelBankId))]
+    public ItemStorage RawJewelBank
+    {
+        get => base.JewelBank as ItemStorage;
+        set => base.JewelBank = value;
+    }
+
+    /// <inheritdoc/>
+    [NotMapped]
+    public override MUnique.OpenMU.DataModel.Entities.ItemStorage JewelBank
+    {
+        get => base.JewelBank;set
+        {
+            base.JewelBank = value;
+            this.JewelBankId = this.RawJewelBank?.Id;
+        }
+    }
+
 
     /// <inheritdoc/>
     public override bool Equals(object obj)

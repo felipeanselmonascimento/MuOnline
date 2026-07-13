@@ -81,6 +81,7 @@
 #include "UI/NewUI/Inventory/NewUIUnitedMarketPlaceWindow.h"
 
 #include "UI/NewUI/Inventory/NewUILuckyItemWnd.h"
+#include "UI/NewUI/Inventory/NewUIJewelBank.h"
 #include "UI/NewUI/NewUIMuHelper.h"
 
 namespace SEASON3B
@@ -223,6 +224,7 @@ namespace SEASON3B
         CNewUIGensRanking* m_pNewGensRanking;
         CNewUIUnitedMarketPlaceWindow* m_pNewUnitedMarketPlaceWindow;
         CNewUILuckyItemWnd* m_pNewUILuckyItemWnd;
+        CNewUIJewelBank* m_pNewJewelBank;
         CNewUIMuHelper* m_pNewUIMuHelper;
         CNewUIMuHelperExt* m_pNewUIMuHelperExt;
         CNewUIMuHelperSkillList* m_pNewUIMuHelperSkillList;
@@ -304,6 +306,7 @@ namespace SEASON3B
         CNewUIUnitedMarketPlaceWindow* GetUI_pNewUnitedMarketPlaceWindow() const;
         //CNewUIUnitedMarketPlaceWindow*	GetUI_pNewUnitedMarketPlaceFrame() const;
         CNewUILuckyItemWnd* Get_pNewUILuckyItemWnd() const;
+        CNewUIJewelBank* GetUI_NewJewelBank() const;
         CNewUIMuHelper* Get_pNewUIMuHelper() const;
         CNewUIMuHelperExt* Get_pNewUIMuHelperExt() const;
         CNewUIMuHelperSkillList* Get_pNewUIMuHelperSkillList() const;
@@ -392,6 +395,7 @@ namespace SEASON3B
 #endif //PBG_MOD_STAMINA_UI
 #define g_pNewUIGensRanking SEASON3B::CNewUISystem::GetInstance()->GetUI_NewGensRanking()
 #define g_pLuckyItemWnd	SEASON3B::CNewUISystem::GetInstance()->Get_pNewUILuckyItemWnd()
+#define g_pJewelBankWnd SEASON3B::CNewUISystem::GetInstance()->GetUI_NewJewelBank()
 #define g_pNewUIMuHelper SEASON3B::CNewUISystem::GetInstance()->Get_pNewUIMuHelper()
 #define g_pNewUIMuHelperExt SEASON3B::CNewUISystem::GetInstance()->Get_pNewUIMuHelperExt()
 #define g_pNewUIMuHelperSkillList SEASON3B::CNewUISystem::GetInstance()->Get_pNewUIMuHelperSkillList()

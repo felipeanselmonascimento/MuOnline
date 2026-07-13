@@ -225,6 +225,12 @@ bool SEASON3B::CNewUIHotKey::UpdateKeyEvent()
         PlayBuffer(SOUND_CLICK01);
         return false;
     }
+    else if (SEASON3B::IsPress('J'))
+    {
+        // MuLipex: Jewels Bank (o clique é tocado no Openning/ClosingProcess).
+        g_pNewUISystem->Toggle(SEASON3B::INTERFACE_JEWEL_BANK);
+        return false;
+    }
     else if (SEASON3B::IsPress('A'))
     {
         if (gCharacterManager.IsMasterLevel(Hero->Class) == true
