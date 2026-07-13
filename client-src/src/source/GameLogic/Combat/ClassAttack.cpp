@@ -897,6 +897,14 @@ void AttackKnight(CHARACTER* c, ActionSkillType Skill, float Distance)
                             SetAction(o, PLAYER_ATTACK_STRIKE);
                         }
                     }
+
+                    // The Dark Scream projectiles (and their client-side hit detection)
+                    // fire from MoveCharacter's switch on c->Skill once AttackTime
+                    // reaches the limit; without these the skill shows no effect and
+                    // deals no damage.
+                    c->Skill = Skill;
+                    c->AttackTime = 1;
+
                     c->Movement = 0;
                 }
                 else
