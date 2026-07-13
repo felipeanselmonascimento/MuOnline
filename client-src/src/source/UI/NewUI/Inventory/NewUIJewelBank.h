@@ -49,12 +49,15 @@ namespace SEASON3B
             JEWEL_TYPE_COUNT = 10,
 
             JB_WIDTH = 190,
-            JB_HEIGHT = 352,
-            JB_ROW_START_Y = 46,
-            JB_ROW_STEP = 26,
+            JB_HEIGHT = 339,
+            JB_ROW_START_Y = 52,
+            JB_ROW_STEP = 24,
             JB_ROW_HEIGHT = 24,
             JB_ROW_MARGIN_X = 13,
             JB_ROW_WIDTH = JB_WIDTH - JB_ROW_MARGIN_X * 2,
+            // Kept at its native size (newui_item_back03.tga is 190x45) — stretching it
+            // shorter squashes the border artwork instead of trimming empty space.
+            JB_FOOTER_HEIGHT = 45,
 
             // "Take amount" dialog (opens when a row with stock is clicked).
             JB_DLG_WIDTH = 150,

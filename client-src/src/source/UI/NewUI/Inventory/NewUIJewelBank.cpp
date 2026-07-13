@@ -205,9 +205,9 @@ void CNewUIJewelBank::RenderFrame()
 {
     RenderImage(IMAGE_JB_BACK, float(m_Pos.x), float(m_Pos.y), float(JB_WIDTH), float(JB_HEIGHT));
     RenderImage(IMAGE_JB_FRAME_TOP, float(m_Pos.x), float(m_Pos.y), float(JB_WIDTH), 64.f);
-    RenderImage(IMAGE_JB_FRAME_LEFT, float(m_Pos.x), float(m_Pos.y) + 64.f, 21.f, float(JB_HEIGHT) - 64.f - 45.f);
-    RenderImage(IMAGE_JB_FRAME_RIGHT, float(m_Pos.x) + float(JB_WIDTH) - 21.f, float(m_Pos.y) + 64.f, 21.f, float(JB_HEIGHT) - 64.f - 45.f);
-    RenderImage(IMAGE_JB_FRAME_BOTTOM, float(m_Pos.x), float(m_Pos.y) + float(JB_HEIGHT) - 45.f, float(JB_WIDTH), 45.f);
+    RenderImage(IMAGE_JB_FRAME_LEFT, float(m_Pos.x), float(m_Pos.y) + 64.f, 21.f, float(JB_HEIGHT) - 64.f - JB_FOOTER_HEIGHT);
+    RenderImage(IMAGE_JB_FRAME_RIGHT, float(m_Pos.x) + float(JB_WIDTH) - 21.f, float(m_Pos.y) + 64.f, 21.f, float(JB_HEIGHT) - 64.f - JB_FOOTER_HEIGHT);
+    RenderImage(IMAGE_JB_FRAME_BOTTOM, float(m_Pos.x), float(m_Pos.y) + float(JB_HEIGHT) - JB_FOOTER_HEIGHT, float(JB_WIDTH), float(JB_FOOTER_HEIGHT));
 
     g_pRenderText->SetFont(g_hFontBold);
     g_pRenderText->SetBgColor(0, 0, 0, 0);

@@ -125,16 +125,22 @@ O Tab abre um painel quadrado 340x340 no topo direito (constantes `MMP_*` em
 ## Jewel Bank (feature própria, jul/2026)
 
 Banco de joias por conta (compartilhado entre personagens). Tecla **J** (ou `/jbank`,
-`/banco`) abre/fecha a janela "Jewels Bank" (190x352, centralizada, frame prata
+`/banco`) abre/fecha a janela "Jewels Bank" (190x339, centralizada, frame prata
 padrão): 10 tipos de joia com ícone 3D, quantidade e seta dourada de saque (1);
 clicar na barra abre popup com campo de quantidade + Take/Close (saque em lote,
-máx. 999); "Deposit Jewels" deposita tudo do inventário.
+máx. 999, sai empilhado). Depósito é **Ctrl+botão direito** numa joia no inventário
+(deposita a pilha inteira daquele slot); não existe mais botão de depósito na janela
+(removido jul/2026, junto com a margem inferior que sobrou — ver `JB_FOOTER_HEIGHT`).
 
+- As 10 joias empilham no inventário até 255 (drag uma sobre a outra), igual poção —
+  `AreItemsStackable`/`RenderNumberOfItem` em `NewUIInventoryCtrl.cpp`. Servidor:
+  `ItemDefinition.Durability` das joias subiu de 1 para 255 (seed +
+  `IncreaseJewelStackSizeUpdatePlugIn`, já aplicado no banco local).
 - **Servidor**: `Account.JewelBank` (ItemStorage, 1 item por tipo, `Durability` = contador)
   + `GameLogic/PlayerActions/JewelBank/JewelBankService.cs` +
-  `JewelBankChatCommandPlugIn` (`/jbank | deposit | take <i> [qtd]`). Toda ação responde
-  a linha de sync `[JBANK] c1..c10` via blue message. O parser de chat commands NÃO
-  aceita `int?` (Convert.ChangeType) — usar `int` com 0 = ausente.
+  `JewelBankChatCommandPlugIn` (`/jbank | deposit | depositslot <slot> | take <i> [qtd]`).
+  Toda ação responde a linha de sync `[JBANK] c1..c10` via blue message. O parser de
+  chat commands NÃO aceita `int?` (Convert.ChangeType) — usar `int` com 0 = ausente.
 - **Cliente**: `UI/NewUI/Inventory/NewUIJewelBank.cpp` (`INTERFACE_JEWEL_BANK`).
   `ReceiveNotice` (WSclient.cpp) intercepta `[JBANK]` e alimenta a janela (não vai pro
   chat); botões enviam subcomandos como chat público. Tecla J em `NewUIHotKey.cpp`;
@@ -153,6 +159,15 @@ Armadilhas de UI aprendidas nessa feature (valem para qualquer janela nova):
 - **`RenderText` com string vazia desenha lixo** (reusa glifo anterior) — pular o call.
 - **Escala dos modelos de item é fixa por tipo** (tabela em `RenderObjectScreen`);
   Gemstone estoura caixas pequenas — usar o param `fScaleMult` (MuLipex) do `RenderItem3D`.
+- **Pegar um item (drag) já remove ele de `m_vecItem`** (`CreatePickedItem` + `RemoveItem`
+  em `NewUIInventoryCtrl.cpp`), antes mesmo de soltar. Fluxos que enviam um pedido de
+  "usar/aplicar item" (não um "mover item") — ex. `ApplyJewels` — e esperam uma resposta
+  que só *atualiza* o item existente (`ReceiveDurability` faz `FindItem` por slot) precisam
+  chamar `CNewUIInventoryCtrl::BackupPickedItem()` antes de retornar, senão o item some
+  da tela até relogar (o `FindItem` da resposta do servidor não acha mais nada pra
+  atualizar). Bug real: aplicar uma pilha de joia empilhada num item sumia a pilha
+  inteira porque esse passo faltava (só não aparecia com joia não-empilhável, porque aí
+  o item realmente era destruído mesmo).
 
 ## Assets: bancos externos e ferramenta de conversão
 
