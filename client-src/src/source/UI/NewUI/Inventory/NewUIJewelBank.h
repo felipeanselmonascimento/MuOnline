@@ -2,11 +2,12 @@
 // NewUIJewelBank.h: MuLipex custom feature — the Jewels Bank window.
 //
 // Account-wide jewel storage. The window shows one row per jewel type
-// with the banked amount and a "take one" arrow; a bottom button
-// deposits every jewel from the inventory. All actions go through the
-// server chat command "/jbank"; the server answers with a blue message
-// "[JBANK] c1 .. c10" which WSclient.cpp routes to OnServerSync()
-// instead of printing it to the system log.
+// with the banked amount and a "take one" arrow. Depositing is done from
+// the inventory: Ctrl+Right-Click a jewel to send it (whole stack) to the
+// bank — see CNewUIInventoryActionController::TryDepositJewelToBank. All
+// actions go through the server chat command "/jbank"; the server answers
+// with a blue message "[JBANK] c1 .. c10" which WSclient.cpp routes to
+// OnServerSync() instead of printing it to the system log.
 //
 // The frame reuses the standard window pieces (newui_msgbox_back +
 // newui_item_back04/02/03) so it matches the native inventory look;
@@ -54,7 +55,6 @@ namespace SEASON3B
             JB_ROW_HEIGHT = 24,
             JB_ROW_MARGIN_X = 13,
             JB_ROW_WIDTH = JB_WIDTH - JB_ROW_MARGIN_X * 2,
-            JB_DEPOSIT_Y = JB_ROW_START_Y + JEWEL_TYPE_COUNT * JB_ROW_STEP + 4,
 
             // "Take amount" dialog (opens when a row with stock is clicked).
             JB_DLG_WIDTH = 150,
@@ -69,7 +69,6 @@ namespace SEASON3B
         POINT m_Pos;
         CNewUIButton m_BtnTake[JEWEL_TYPE_COUNT];
         int m_Counts[JEWEL_TYPE_COUNT];
-        bool m_bDepositHover;
 
         // "Take amount" dialog state.
         int m_iDialogJewel;					//. -1 = closed; otherwise row index
@@ -105,7 +104,6 @@ namespace SEASON3B
         bool BtnProcess();
         void RenderFrame();
         void RenderRows();
-        void RenderDepositButton();
         void RenderTakeDialog();
         bool ProcessTakeDialog();
         void ProcessTakeDialogKeys();

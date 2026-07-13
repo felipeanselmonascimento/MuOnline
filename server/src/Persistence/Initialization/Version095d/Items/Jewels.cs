@@ -41,7 +41,7 @@ public class Jewels : Version075.Items.Jewels
         itemDefinition.Group = 14;
         itemDefinition.DropsFromMonsters = false;
         itemDefinition.DropLevel = 72;
-        itemDefinition.Durability = 1;
+        itemDefinition.Durability = 255; // MuLipex: stackable in the inventory, up to 255.
         itemDefinition.Width = 1;
         itemDefinition.Height = 1;
         itemDefinition.SetGuid(itemDefinition.Group, itemDefinition.Number);

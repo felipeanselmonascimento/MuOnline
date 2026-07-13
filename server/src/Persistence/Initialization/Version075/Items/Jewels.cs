@@ -42,7 +42,7 @@ public class Jewels : InitializerBase
         itemDefinition.Group = 14;
         itemDefinition.DropsFromMonsters = false;
         itemDefinition.DropLevel = 25;
-        itemDefinition.Durability = 1;
+        itemDefinition.Durability = 255; // MuLipex: stackable in the inventory, up to 255.
         itemDefinition.Width = 1;
         itemDefinition.Height = 1;
         itemDefinition.Value = 150;
@@ -63,7 +63,7 @@ public class Jewels : InitializerBase
         itemDefinition.Group = 14;
         itemDefinition.DropsFromMonsters = false;
         itemDefinition.DropLevel = 30;
-        itemDefinition.Durability = 1;
+        itemDefinition.Durability = 255; // MuLipex: stackable in the inventory, up to 255.
         itemDefinition.Width = 1;
         itemDefinition.Height = 1;
         itemDefinition.Value = 150;
@@ -85,7 +85,7 @@ public class Jewels : InitializerBase
         itemDefinition.DropsFromMonsters = false;
         itemDefinition.DropLevel = 12;
         itemDefinition.MaximumDropLevel = 66;
-        itemDefinition.Durability = 1;
+        itemDefinition.Durability = 255; // MuLipex: stackable in the inventory, up to 255.
         itemDefinition.Width = 1;
         itemDefinition.Height = 1;
         itemDefinition.SetGuid(itemDefinition.Group, itemDefinition.Number);

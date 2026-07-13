@@ -44,7 +44,6 @@ CNewUIJewelBank::CNewUIJewelBank()
     m_pNewUI3DRenderMng = NULL;
     memset(&m_Pos, 0, sizeof(POINT));
     memset(m_Counts, 0, sizeof(m_Counts));
-    m_bDepositHover = false;
     m_iDialogJewel = -1;
     memset(m_szAmount, 0, sizeof(m_szAmount));
     m_bTakeHover = false;
@@ -162,7 +161,6 @@ bool CNewUIJewelBank::Render()
 
     RenderFrame();
     RenderRows();
-    RenderDepositButton();
 
     if (m_iDialogJewel >= 0)
     {
@@ -250,21 +248,6 @@ void CNewUIJewelBank::RenderRows()
     }
 }
 
-void CNewUIJewelBank::RenderDepositButton()
-{
-    int iBtnX = m_Pos.x + JB_ROW_MARGIN_X;
-    int iBtnY = m_Pos.y + JB_DEPOSIT_Y;
-
-    m_bDepositHover = SEASON3B::CheckMouseIn(iBtnX, iBtnY, JB_ROW_WIDTH, JB_ROW_HEIGHT);
-    DWORD dwColor = m_bDepositHover ? RGBA(255, 255, 255, 255) : RGBA(200, 200, 200, 255);
-    RenderImageStretch(IMAGE_JB_ROW, float(iBtnX), float(iBtnY), float(JB_ROW_WIDTH), float(JB_ROW_HEIGHT), 0.f, 0.f, 88.f, 30.f, dwColor);
-
-    g_pRenderText->SetFont(g_hFontBold);
-    g_pRenderText->SetBgColor(0, 0, 0, 0);
-    g_pRenderText->SetTextColor(255, 204, 66, 255);
-    g_pRenderText->RenderText(iBtnX, iBtnY + 7, L"Deposit Jewels", JB_ROW_WIDTH, 0, RT3_SORT_CENTER);
-}
-
 bool CNewUIJewelBank::BtnProcess()
 {
     if (m_iDialogJewel >= 0)
@@ -300,13 +283,6 @@ bool CNewUIJewelBank::BtnProcess()
                 return true;
             }
         }
-    }
-
-    if (m_bDepositHover && SEASON3B::IsRelease(VK_LBUTTON))
-    {
-        SocketClient->ToGameServer()->SendPublicChatMessage(Hero->ID, L"/jbank deposit");
-        PlayBuffer(SOUND_CLICK01);
-        return true;
     }
 
     return false;

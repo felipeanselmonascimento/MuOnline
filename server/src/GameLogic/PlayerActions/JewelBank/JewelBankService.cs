@@ -94,7 +94,7 @@ public class JewelBankService
             account.JewelBank.Items.Add(stored);
         }
 
-        stored.Durability += 1;
+        stored.Durability += jewel.Durability();
 
         await player.Inventory.RemoveItemAsync(jewel).ConfigureAwait(false);
         await player.InvokeViewPlugInAsync<Views.Inventory.IItemRemovedPlugIn>(p => p.RemoveItemAsync(jewel.ItemSlot)).ConfigureAwait(false);
@@ -103,50 +103,76 @@ public class JewelBankService
     }
 
     /// <summary>
-    /// Withdraws one jewel of the given type from the bank into the inventory.
+    /// Withdraws up to <paramref name="amount"/> jewels of the given type from the bank into the
+    /// inventory, coming out stacked: it first tops up an existing partial stack in the inventory,
+    /// then creates as few new stacks as possible (up to the jewel's max stack size each).
     /// </summary>
-    /// <returns>The new count of that jewel type, or -1 on failure (empty / no inventory space).</returns>
-    public async ValueTask<int> WithdrawAsync(Player player, byte group, short number)
+    /// <returns>The amount actually withdrawn (0 on failure: empty bank or no inventory space).</returns>
+    public async ValueTask<int> WithdrawAsync(Player player, byte group, short number, int amount)
     {
-        if (player.Account?.JewelBank is not { } bank || player.Inventory is null)
+        if (player.Account?.JewelBank is not { } bank || player.Inventory is null || amount <= 0)
         {
-            return -1;
+            return 0;
         }
 
         var stored = bank.Items.FirstOrDefault(i => i.Definition?.Group == group && i.Definition?.Number == number);
         if (stored is null || stored.Durability() <= 0)
         {
-            return -1;
+            return 0;
         }
 
-        var jewel = player.PersistenceContext.CreateNew<Item>();
-        jewel.Definition = stored.Definition;
-        jewel.Durability = 1;
-        jewel.Level = 0;
+        var definition = stored.Definition!;
+        var maxStack = definition.Durability > 0 ? (int)definition.Durability : 1;
+        var remaining = Math.Min(amount, stored.Durability());
+        var withdrawn = 0;
 
-        var freeSlot = player.Inventory.CheckInvSpace(jewel);
-        if (freeSlot is null)
+        var existingStack = player.Inventory.Items
+            .FirstOrDefault(i => i.Definition?.Group == group && i.Definition?.Number == number && i.Durability() < maxStack);
+        if (existingStack is not null)
         {
-            await player.PersistenceContext.DeleteAsync(jewel).ConfigureAwait(false);
-            return -1;
+            var addNow = Math.Min(maxStack - existingStack.Durability(), remaining);
+            existingStack.Durability += addNow;
+            remaining -= addNow;
+            withdrawn += addNow;
+            await player.InvokeViewPlugInAsync<Views.Inventory.IItemDurabilityChangedPlugIn>(p => p.ItemDurabilityChangedAsync(existingStack, false)).ConfigureAwait(false);
         }
 
-        if (!await player.Inventory.AddItemAsync(freeSlot.Value, jewel).ConfigureAwait(false))
+        while (remaining > 0)
         {
-            await player.PersistenceContext.DeleteAsync(jewel).ConfigureAwait(false);
-            return -1;
+            var stackAmount = Math.Min(remaining, maxStack);
+            var jewel = player.PersistenceContext.CreateNew<Item>();
+            jewel.Definition = definition;
+            jewel.Durability = stackAmount;
+            jewel.Level = 0;
+
+            var freeSlot = player.Inventory.CheckInvSpace(jewel);
+            if (freeSlot is null)
+            {
+                await player.PersistenceContext.DeleteAsync(jewel).ConfigureAwait(false);
+                break;
+            }
+
+            if (!await player.Inventory.AddItemAsync(freeSlot.Value, jewel).ConfigureAwait(false))
+            {
+                await player.PersistenceContext.DeleteAsync(jewel).ConfigureAwait(false);
+                break;
+            }
+
+            await player.InvokeViewPlugInAsync<Views.Inventory.IItemAppearPlugIn>(p => p.ItemAppearAsync(jewel)).ConfigureAwait(false);
+            remaining -= stackAmount;
+            withdrawn += stackAmount;
         }
 
-        await player.InvokeViewPlugInAsync<Views.Inventory.IItemAppearPlugIn>(p => p.ItemAppearAsync(jewel)).ConfigureAwait(false);
-
-        stored.Durability -= 1;
-        var newCount = stored.Durability();
-        if (newCount <= 0)
+        if (withdrawn > 0)
         {
-            bank.Items.Remove(stored);
-            await player.PersistenceContext.DeleteAsync(stored).ConfigureAwait(false);
+            stored.Durability -= withdrawn;
+            if (stored.Durability() <= 0)
+            {
+                bank.Items.Remove(stored);
+                await player.PersistenceContext.DeleteAsync(stored).ConfigureAwait(false);
+            }
         }
 
-        return newCount;
+        return withdrawn;
     }
 }

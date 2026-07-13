@@ -45,6 +45,7 @@ private:
     bool RepairItemAtMousePoint(CNewUIInventoryCtrl* targetControl) const;
     bool TryConsumeItem(CNewUIInventoryCtrl* targetControl, ITEM* pItem, int iIndex) const;
     bool TryTransferBetweenInventorySections(CNewUIInventoryCtrl* sourceControl) const;
+    bool TryDepositJewelToBank(CNewUIInventoryCtrl* targetControl) const;
 
     IInventoryActionContext* m_pContext;
 };

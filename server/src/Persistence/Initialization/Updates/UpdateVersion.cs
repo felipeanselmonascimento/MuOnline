@@ -479,4 +479,9 @@ public enum UpdateVersion
     /// The version of the <see cref="AddIsQuestItemFlagPlugIn"/>.
     /// </summary>
     AddIsQuestItemFlag = 94,
+
+    /// <summary>
+    /// The version of the <see cref="IncreaseJewelStackSizeUpdatePlugIn"/>.
+    /// </summary>
+    IncreaseJewelStackSize = 95,
 }

@@ -1495,6 +1495,21 @@ void SEASON3B::CNewUIInventoryCtrl::RenderNumberOfItem()
             glColor3f(1.f, 0.9f, 0.7f);
             SEASON3B::RenderNumber(x + width - 6, y + 1, pItem->Durability);
         }
+        else if ((pItem->Type == ITEM_JEWEL_OF_BLESS
+                || pItem->Type == ITEM_JEWEL_OF_SOUL
+                || pItem->Type == ITEM_JEWEL_OF_LIFE
+                || pItem->Type == ITEM_JEWEL_OF_CREATION
+                || pItem->Type == ITEM_JEWEL_OF_GUARDIAN
+                || pItem->Type == ITEM_GEMSTONE
+                || pItem->Type == ITEM_JEWEL_OF_HARMONY
+                || pItem->Type == ITEM_JEWEL_OF_CHAOS
+                || pItem->Type == ITEM_LOWER_REFINE_STONE
+                || pItem->Type == ITEM_HIGHER_REFINE_STONE)
+            && pItem->Durability > 1)
+        {
+            glColor3f(1.f, 0.9f, 0.7f);
+            SEASON3B::RenderNumber(x + width - 6, y + 1, pItem->Durability);
+        }
         else if (COMGEM::isCompiledGem(pItem))
         {
             const int Level = pItem->Level;
@@ -1786,6 +1801,23 @@ bool SEASON3B::CNewUIInventoryCtrl::AreItemsStackable(ITEM* pSourceItem, ITEM* p
     }
 
     if (iSrcType == ITEM_POTION + 133 && (iSrcDurability < 50 && iTarDurability < 50))
+    {
+        return true;
+    }
+
+    // MuLipex: jewels shown in the Jewels Bank can be grouped in the inventory
+    // (drag one onto another), up to a stack of 255.
+    if ((iSrcType == ITEM_JEWEL_OF_BLESS
+            || iSrcType == ITEM_JEWEL_OF_SOUL
+            || iSrcType == ITEM_JEWEL_OF_LIFE
+            || iSrcType == ITEM_JEWEL_OF_CREATION
+            || iSrcType == ITEM_JEWEL_OF_GUARDIAN
+            || iSrcType == ITEM_GEMSTONE
+            || iSrcType == ITEM_JEWEL_OF_HARMONY
+            || iSrcType == ITEM_JEWEL_OF_CHAOS
+            || iSrcType == ITEM_LOWER_REFINE_STONE
+            || iSrcType == ITEM_HIGHER_REFINE_STONE)
+        && (iSrcDurability < 255 && iTarDurability < 255))
     {
         return true;
     }

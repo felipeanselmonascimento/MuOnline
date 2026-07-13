@@ -21,6 +21,7 @@
 #include "World/MapInfra/PortalMgr.h"
 #include "GameLogic/Quests/CSQuest.h"
 #include "I18N/All.h"
+#include "Network/Server/WSclient.h"
 
 namespace SEASON3B
 {
@@ -49,6 +50,11 @@ bool CNewUIInventoryActionController::HandleInventoryActions(CNewUIInventoryCtrl
 
     if (m_pContext->GetRepairMode() == REPAIR_MODE_OFF && IsPress(VK_RBUTTON))
     {
+        if (IsRepeat(VK_CONTROL) && TryDepositJewelToBank(targetControl))
+        {
+            return true;
+        }
+
         return HandleRightClick(targetControl);
     }
 
@@ -595,10 +601,61 @@ bool CNewUIInventoryActionController::ApplyJewels(CNewUIInventoryCtrl* targetCon
         const int targetIndex = targetControl->GetIndexByItem(pItem);
         SendRequestUse(iSourceIndex, targetIndex);
         PlayBuffer(SOUND_GET_ITEM01);
+
+        // MuLipex: put the jewel back at its inventory slot instead of just dropping the
+        // picked-item state. The consume request only sends a durability/removal update for
+        // the item still sitting at iSourceIndex (ReceiveDurability looks it up via FindItem) —
+        // without this, a stacked jewel (Durability > 1) visually vanishes until relogging,
+        // because the item was already detached from the inventory list when it got picked up.
+        CNewUIInventoryCtrl::BackupPickedItem();
         return true;
     }
 
     return false;
+}
+
+bool CNewUIInventoryActionController::TryDepositJewelToBank(CNewUIInventoryCtrl* targetControl) const
+{
+    // MuLipex: Ctrl+Right-Click on a jewel in the inventory deposits it (whole stack) into the Jewels Bank.
+    if (targetControl->GetStorageType() != STORAGE_TYPE::INVENTORY)
+    {
+        return false;
+    }
+
+    ITEM* pItem = targetControl->FindItemAtPt(MouseX, MouseY);
+    if (pItem == nullptr)
+    {
+        return false;
+    }
+
+    const bool bIsJewelType =
+        pItem->Type == ITEM_JEWEL_OF_BLESS
+        || pItem->Type == ITEM_JEWEL_OF_SOUL
+        || pItem->Type == ITEM_JEWEL_OF_LIFE
+        || pItem->Type == ITEM_JEWEL_OF_CREATION
+        || pItem->Type == ITEM_JEWEL_OF_GUARDIAN
+        || pItem->Type == ITEM_GEMSTONE
+        || pItem->Type == ITEM_JEWEL_OF_HARMONY
+        || pItem->Type == ITEM_JEWEL_OF_CHAOS
+        || pItem->Type == ITEM_LOWER_REFINE_STONE
+        || pItem->Type == ITEM_HIGHER_REFINE_STONE;
+    if (!bIsJewelType)
+    {
+        return false;
+    }
+
+    const int iIndex = targetControl->GetIndexByItem(pItem);
+    if (iIndex < 0)
+    {
+        return false;
+    }
+
+    wchar_t szCommand[64];
+    mu_swprintf(szCommand, L"/jbank depositslot %d", iIndex);
+    SocketClient->ToGameServer()->SendPublicChatMessage(Hero->ID, szCommand);
+
+    m_pContext->ResetMouseRButton();
+    return true;
 }
 
 bool CNewUIInventoryActionController::TryStackItems(CNewUIInventoryCtrl* targetControl, ITEM* pPickItem, int iSourceIndex, int iTargetIndex) const
