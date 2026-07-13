@@ -116,6 +116,33 @@ O Tab abre um painel quadrado 340x340 no topo direito (constantes `MMP_*` em
 - Cuidado com `RenderColor`: desliga texturização; restaurar com
   `DisableAlphaBlend(); EnableAlphaTest();` antes de desenhar botões/imagens.
 
+## Assets: bancos externos e ferramenta de conversão
+
+**Ferramenta:** `tools/muimg.py` converte as imagens do MU para formatos editáveis e de
+volta (round-trip byte-idêntico — preserva o cabeçalho original em arquivos `.header`):
+
+```powershell
+python tools\muimg.py unpack "client-game\Data\Interface" -o pasta-editavel
+# edita os .jpg/.tga em qualquer editor de imagem
+python tools\muimg.py pack pasta-editavel -o "client-game\Data\Interface"
+```
+
+Formatos (confirmados no código do cliente, `ZzzTexture.cpp` / `GlobalBitmap.cpp`):
+`.OZJ` = 24 bytes de header + JPEG · `.OZT` = 4 bytes + TGA · `.OZB` = 4 bytes + BMP.
+
+**Clientes de outros servidores nos Downloads do Felipe** — fonte de assets para
+customização (interface, sons, mapas, modelos). NÃO são do projeto, só referência:
+
+| Pasta | Conteúdo |
+|---|---|
+| `C:\Users\felip\Downloads\Mudream.online (28.05.26)\Mudream.online\Data` | 30k arquivos, 3.1 GB. Season nova. Tem o mapa **Shadow Abyss** (`World2`/`Object2` — é o mapa 1 lá), set visual "Abyssal" (`Item\CustomItem\Skin\Abyssal`), monstro Abyssal Dreadwing. Formatos `.tdream/.pdream/.jdream` são proprietários e não abrem. |
+| `C:\Users\felip\Downloads\MuPad 10-07-26\MuPad\Data` | 22k arquivos, 1.8 GB. `Interface\` já extraída para `C:\Users\felip\Desktop\MuPad-Interface` (748 imagens: telas de login, ícones de skill, backpanels, GFx, InGameShop, MacroUI). |
+
+Regras ao usar: **backup antes de sobrescrever**; asset com o mesmo nome do original é
+substituição direta e segura; asset novo (de season mais recente) pode exigir mudança no
+C++ e costuma crashar o cliente se o formato do `.bmd` for incompatível — o `MuError.log`
+do `client-game` diz qual arquivo falhou.
+
 ## Convenções
 
 - Commits em português.
