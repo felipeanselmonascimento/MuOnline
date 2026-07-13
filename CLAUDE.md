@@ -87,6 +87,14 @@ O `.env` do site nunca commitar (só o `.env.example`).
   a cada chamada independente do tempo real decorrido. Corrigido escalando o passo e trocando
   `TurnAngle`/`maxTURN` de `int` para `float` (senão o cast para `int` zera o giro em FPS
   muito alto).
+  Variantes da mesma classe (Fire Burst do DL, "fogo pra tela toda", jul/2026):
+  **multiplicação** por frame (`Velocity *= 1.05f`) explode exponencialmente em FPS alto —
+  corrigir com `powf(base, FPS_ANIMATION_FACTOR)`, não `*` (partículas `BITMAP_FIRE+1` em
+  `ZzzEffectParticle.cpp`); e **loops** `for (i < o->Gravity)` rodando por frame multiplicam
+  o trabalho pelo FPS — limitar a `ceil(FPS_ANIMATION_FACTOR)` iterações (`MoveHandlers.cpp`,
+  `MODEL_PIER_PART`/`MODEL_DEATH_SPI_SKILL`). Bônus da mesma caçada: `MoveHumming` (`ZzzAI.cpp`)
+  oscilava o pitch ±90° quando a distância horizontal ao alvo colapsa (atan2 com ruído de
+  float) — pitch agora congela a <10 unidades do alvo.
 - **Build do cliente C++**: rodar dentro do vcvars —
   `cmd /c "call vcvarsall.bat x86 && cmake --preset windows-x86 && cmake --build --preset windows-x86-release"`.
   Exige .NET 10 runtime **x86** instalado (o gerador ResxGen roda em 32-bit; sem ele a build
