@@ -143,6 +143,13 @@ substituição direta e segura; asset novo (de season mais recente) pode exigir 
 C++ e costuma crashar o cliente se o formato do `.bmd` for incompatível — o `MuError.log`
 do `client-game` diz qual arquivo falhou.
 
+**Assets proprietários trocados NÃO são versionados** (mesma regra do `Data/`). Registrar
+aqui a origem para poder refazer após recriar o `client-game`. Trocas aplicadas:
+
+- Mini-mapa de Lorencia (o que abre no Tab): `client-game\Data\World1\mini_map.OZT`
+  substituído pelo do MuPad (`Downloads\MuPad 10-07-26\MuPad\Data\World1\mini_map.OZT`,
+  ~4 MB, mais detalhado). Refazer: copiar esse arquivo por cima.
+
 ## Convenções
 
 - Commits em português.
