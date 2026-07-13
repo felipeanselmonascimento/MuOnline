@@ -175,9 +175,9 @@ public abstract class GameConfigurationInitializerBase : InitializerBase
     {
         var moneyDropItemGroup = this.Context.CreateNew<DropItemGroup>();
         moneyDropItemGroup.SetGuid(1);
-        moneyDropItemGroup.Chance = 0.5;
+        moneyDropItemGroup.Chance = 0.3;
         moneyDropItemGroup.ItemType = SpecialItemType.Money;
-        moneyDropItemGroup.Description = "The common money drop item group (50 % drop chance)";
+        moneyDropItemGroup.Description = "The common money drop item group (30 % drop chance)"; // MuLipex: reduced from 50%.
         this.GameConfiguration.DropItemGroups.Add(moneyDropItemGroup);
         BaseMapInitializer.RegisterDefaultDropItemGroup(moneyDropItemGroup);
 
