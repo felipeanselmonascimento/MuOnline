@@ -1227,6 +1227,13 @@ void MoveBoids()
                 bOut = TRUE;
             }
             break;
+        case WD_0LORENCIA:
+            // MuLipex: reduced from the default 5 birds down to 2.
+            if (i >= 2)
+            {
+                bOut = true;
+            }
+            break;
         default:
             if (gMapManager.InHellas() == true)
             {

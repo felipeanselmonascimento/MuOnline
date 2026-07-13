@@ -81,6 +81,12 @@ O `.env` do site nunca commitar (só o `.env.example`).
   assumia 25 fps fixos; o MuMain libera o FPS. Qualquer `valor += passo` por frame sem esse
   fator roda rápido demais em FPS alto (ex.: fade do teleport, corrigido em `ZzzAI.cpp Alpha()`
   e `ZzzInterface.cpp`). Ao ver efeito/animação "rápido demais", procurar essa classe de bug.
+  Outra instância: os pássaros/corvos de boid (`MoveBoid` em `ZzzAI.cpp`) giravam em 360°
+  no mesmo lugar em FPS alto porque `TurnAngle` recebia `o->Gravity` (passo fixo em graus)
+  sem multiplicar por `FPS_ANIMATION_FACTOR` — chamado uma vez por frame, girava até 13°
+  a cada chamada independente do tempo real decorrido. Corrigido escalando o passo e trocando
+  `TurnAngle`/`maxTURN` de `int` para `float` (senão o cast para `int` zera o giro em FPS
+  muito alto).
 - **Build do cliente C++**: rodar dentro do vcvars —
   `cmd /c "call vcvarsall.bat x86 && cmake --preset windows-x86 && cmake --build --preset windows-x86-release"`.
   Exige .NET 10 runtime **x86** instalado (o gerador ResxGen roda em 32-bit; sem ele a build

@@ -98,14 +98,14 @@ float CreateAngle(float x1, float y1, float x2, float y2)
     return NormalizeAngleDegrees(angle);
 }
 
-int TurnAngle(int iTheta, int iHeading, int maxTURN)
+int TurnAngle(int iTheta, int iHeading, float maxTURN)
 {
-    if (maxTURN <= 0)
+    if (maxTURN <= 0.f)
     {
         return NormalizeAngleInt(iTheta);
     }
 
-    const float updated = StepTowardsAngle(static_cast<float>(iTheta), static_cast<float>(iHeading), static_cast<float>(maxTURN));
+    const float updated = StepTowardsAngle(static_cast<float>(iTheta), static_cast<float>(iHeading), maxTURN);
     return NormalizeAngleInt(static_cast<int>(std::lround(updated)));
 }
 
@@ -232,7 +232,7 @@ void MoveBoid(OBJECT* o, int i, OBJECT* Boids, int MAX)
         TargetX = o->Position[0] + TargetX / NumBirds;
         TargetY = o->Position[1] + TargetY / NumBirds;
 
-        o->Angle[2] = (float)TurnAngle((int)o->Angle[2], CalcAngle(o->Position[0], o->Position[1], TargetX, TargetY), (int)o->Gravity);
+        o->Angle[2] = (float)TurnAngle((int)o->Angle[2], CalcAngle(o->Position[0], o->Position[1], TargetX, TargetY), o->Gravity * FPS_ANIMATION_FACTOR);
     }
 }
 
