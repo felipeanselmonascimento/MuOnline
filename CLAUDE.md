@@ -135,7 +135,7 @@ customização (interface, sons, mapas, modelos). NÃO são do projeto, só refe
 
 | Pasta | Conteúdo |
 |---|---|
-| `C:\Users\felip\Downloads\Mudream.online (28.05.26)\Mudream.online\Data` | 30k arquivos, 3.1 GB. Season nova. Tem o mapa **Shadow Abyss** (`World2`/`Object2` — é o mapa 1 lá), set visual "Abyssal" (`Item\CustomItem\Skin\Abyssal`), monstro Abyssal Dreadwing. Formatos `.tdream/.pdream/.jdream` são proprietários e não abrem. |
+| `C:\Users\felip\Downloads\Mudream.online (28.05.26)\Mudream.online\Data` | 30k arquivos, 3.1 GB. **Season 6 — compatível com o cliente.** ~13k OZJ + 2.5k OZT + modelos `.bmd` em formato padrão (usáveis). Tem o mapa **Shadow Abyss** (`World2`/`Object2` — é o mapa 1 lá, sem nenhum arquivo protegido), set visual "Abyssal" (`Item\CustomItem\Skin\Abyssal`), monstro Abyssal Dreadwing. Os ~1.086 `.tdream/.pdream/.jdream` são só a **interface proprietária deles** (cifrada) — irrelevante, já que fazemos a nossa; todo o resto (mapas, modelos, itens) está aberto. |
 | `C:\Users\felip\Downloads\MuPad 10-07-26\MuPad\Data` | 22k arquivos, 1.8 GB. `Interface\` já extraída para `C:\Users\felip\Desktop\MuPad-Interface` (748 imagens: telas de login, ícones de skill, backpanels, GFx, InGameShop, MacroUI). |
 
 Regras ao usar: **backup antes de sobrescrever**; asset com o mesmo nome do original é
