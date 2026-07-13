@@ -139,8 +139,17 @@ float MoveHumming(vec3_t Position, vec3_t Angle, vec3_t TargetPosition, float Tu
     vec3_t Range;
     VectorSubtract(Position, TargetPosition, Range);
     float distance = std::sqrt(Range[0] * Range[0] + Range[1] * Range[1]);
-    targetAngle = 360.f - CreateAngle(Position[2], distance, TargetPosition[2], 0.f);
-    Angle[0] = TurnAngle2(Angle[0], targetAngle, scaledTurn);
+    // Once the homing object is (almost) directly above/below its target, the horizontal
+    // distance collapses toward 0 while the height delta doesn't, so atan2 in CreateAngle
+    // flips between roughly +-90 deg from frame to frame on nothing but float noise in
+    // `distance`. That snaps Angle[0] (pitch) all over the place right as the object
+    // arrives, sending it flying off in random directions instead of just hitting the
+    // target. Freeze the pitch once we're this close instead of chasing an undefined angle.
+    if (distance > 10.f)
+    {
+        targetAngle = 360.f - CreateAngle(Position[2], distance, TargetPosition[2], 0.f);
+        Angle[0] = TurnAngle2(Angle[0], targetAngle, scaledTurn);
+    }
     return VectorLength(Range);
 }
 

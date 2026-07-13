@@ -5549,7 +5549,15 @@ namespace Render::Effects::Behaviors
                 VectorAdd(p, o->StartPosition, p);
 
                 float Distance;
-                for (int i = 1; i < o->Gravity; ++i)
+                // Gravity grows at a fixed real-time rate (frame-rate independent), but this loop
+                // used to run "Gravity-1" times on EVERY call regardless of FPS, so total work per
+                // second scaled with FPS (e.g. 5-10x too much at 144/240Hz vs the 25fps baseline),
+                // sending Velocity/particle spawns out of control at the end of the projectile's flight.
+                // Cap iterations to what's needed to catch up since the last frame (ceil(FPS_ANIMATION_FACTOR)),
+                // which is 1 at normal/high FPS and only >1 when running below the 25fps baseline.
+                int steps = (int)ceil(FPS_ANIMATION_FACTOR);
+                if (steps < 1) steps = 1;
+                for (int i = 0; i < steps; ++i)
                 {
                     if (rand_fps_check(2))
                     {
@@ -5609,7 +5617,15 @@ namespace Render::Effects::Behaviors
                 VectorAdd(p, o->StartPosition, p);
 
                 float Distance;
-                for (int i = 1; i < o->Gravity; ++i)
+                // Gravity grows at a fixed real-time rate (frame-rate independent), but this loop
+                // used to run "Gravity-1" times on EVERY call regardless of FPS, so total work per
+                // second scaled with FPS (e.g. 5-10x too much at 144/240Hz vs the 25fps baseline),
+                // sending Velocity/particle spawns out of control at the end of the projectile's flight.
+                // Cap iterations to what's needed to catch up since the last frame (ceil(FPS_ANIMATION_FACTOR)),
+                // which is 1 at normal/high FPS and only >1 when running below the 25fps baseline.
+                int steps = (int)ceil(FPS_ANIMATION_FACTOR);
+                if (steps < 1) steps = 1;
+                for (int i = 0; i < steps; ++i)
                 {
                     if (rand_fps_check(2))
                     {
