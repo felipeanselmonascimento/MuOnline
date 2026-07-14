@@ -203,16 +203,13 @@ bool CNewUIJewelBank::IsVisible() const
 
 void CNewUIJewelBank::RenderFrame()
 {
-    RenderImage(IMAGE_JB_BACK, float(m_Pos.x), float(m_Pos.y), float(JB_WIDTH), float(JB_HEIGHT));
-    RenderImage(IMAGE_JB_FRAME_TOP, float(m_Pos.x), float(m_Pos.y), float(JB_WIDTH), 64.f);
-    RenderImage(IMAGE_JB_FRAME_LEFT, float(m_Pos.x), float(m_Pos.y) + 64.f, 21.f, float(JB_HEIGHT) - 64.f - JB_FOOTER_HEIGHT);
-    RenderImage(IMAGE_JB_FRAME_RIGHT, float(m_Pos.x) + float(JB_WIDTH) - 21.f, float(m_Pos.y) + 64.f, 21.f, float(JB_HEIGHT) - 64.f - JB_FOOTER_HEIGHT);
-    RenderImage(IMAGE_JB_FRAME_BOTTOM, float(m_Pos.x), float(m_Pos.y) + float(JB_HEIGHT) - JB_FOOTER_HEIGHT, float(JB_WIDTH), float(JB_FOOTER_HEIGHT));
+    // Barra de título: a mesma arte das linhas, com "Jewels Bank" centralizado.
+    RenderImageStretch(IMAGE_JB_ROW, float(m_Pos.x), float(m_Pos.y), float(JB_ROW_WIDTH), float(JB_ROW_HEIGHT), 0.f, 0.f, 164.f, 24.f, RGBA(255, 255, 255, 255));
 
     g_pRenderText->SetFont(g_hFontBold);
     g_pRenderText->SetBgColor(0, 0, 0, 0);
     g_pRenderText->SetTextColor(255, 204, 66, 255);
-    g_pRenderText->RenderText(m_Pos.x, m_Pos.y + 25, L"Jewels Bank", JB_WIDTH, 0, RT3_SORT_CENTER);
+    g_pRenderText->RenderText(m_Pos.x, m_Pos.y + 7, L"Jewels Bank", JB_ROW_WIDTH, 0, RT3_SORT_CENTER);
 }
 
 void CNewUIJewelBank::RenderRows()
@@ -224,9 +221,9 @@ void CNewUIJewelBank::RenderRows()
 
         bool bHover = SEASON3B::CheckMouseIn(iRowX, iRowY, JB_ROW_WIDTH, JB_ROW_HEIGHT);
         DWORD dwRowColor = bHover ? RGBA(255, 255, 255, 255) : RGBA(200, 200, 200, 255);
-        // jb_row.tga is 88x30 inside a power-of-2 padded texture — stretch only
+        // jb_row.tga is 164x24 inside a power-of-2 padded texture — stretch only
         // the real image region, otherwise the art shrinks inside the quad.
-        RenderImageStretch(IMAGE_JB_ROW, float(iRowX), float(iRowY), float(JB_ROW_WIDTH), float(JB_ROW_HEIGHT), 0.f, 0.f, 88.f, 30.f, dwRowColor);
+        RenderImageStretch(IMAGE_JB_ROW, float(iRowX), float(iRowY), float(JB_ROW_WIDTH), float(JB_ROW_HEIGHT), 0.f, 0.f, 164.f, 24.f, dwRowColor);
 
         wchar_t szName[128] = { 0, };
         GetItemName(JewelItemTypes[i], 0, szName);
@@ -254,10 +251,6 @@ bool CNewUIJewelBank::BtnProcess()
     {
         return ProcessTakeDialog();
     }
-
-    // Top-right corner close "X" baked into the standard frame.
-    if (g_pNewUISystem->HandleFrameCornerClose(m_Pos, SEASON3B::INTERFACE_JEWEL_BANK))
-        return true;
 
     for (int i = 0; i < JEWEL_TYPE_COUNT; i++)
     {
@@ -297,7 +290,7 @@ void CNewUIJewelBank::GetTakeDialogPos(int& x, int& y) const
 void CNewUIJewelBank::OpenTakeDialog(int iJewel)
 {
     m_iDialogJewel = iJewel;
-    wcscpy(m_szAmount, L"1");
+    m_szAmount[0] = 0;
     PlayBuffer(SOUND_CLICK01);
 }
 
@@ -312,9 +305,10 @@ void CNewUIJewelBank::SendTake()
     if (m_iDialogJewel < 0)
         return;
 
+    // Campo começa vazio — sem número digitado, o Take não faz nada.
     int iAmount = _wtoi(m_szAmount);
     if (iAmount < 1)
-        iAmount = 1;
+        return;
 
     if (iAmount > m_Counts[m_iDialogJewel])
     {
@@ -385,17 +379,8 @@ void CNewUIJewelBank::RenderTakeDialog()
     int iDlgX, iDlgY;
     GetTakeDialogPos(iDlgX, iDlgY);
 
-    RenderImage(IMAGE_JB_BACK, float(iDlgX), float(iDlgY), float(JB_DLG_WIDTH), float(JB_DLG_HEIGHT));
-
-    // Thin golden border (RenderColor disables texturing — restore afterwards).
-    glColor4f(0.78f, 0.63f, 0.26f, 1.f);
-    RenderColor(float(iDlgX), float(iDlgY), float(JB_DLG_WIDTH), 1.f);
-    RenderColor(float(iDlgX), float(iDlgY + JB_DLG_HEIGHT - 1), float(JB_DLG_WIDTH), 1.f);
-    RenderColor(float(iDlgX), float(iDlgY), 1.f, float(JB_DLG_HEIGHT));
-    RenderColor(float(iDlgX + JB_DLG_WIDTH - 1), float(iDlgY), 1.f, float(JB_DLG_HEIGHT));
-    glColor4f(1.f, 1.f, 1.f, 1.f);
-    DisableAlphaBlend();
-    EnableAlphaTest();
+    // A arte do popup já traz fundo e borda dourada.
+    RenderImageStretch(IMAGE_JB_POPUP, float(iDlgX), float(iDlgY), float(JB_DLG_WIDTH), float(JB_DLG_HEIGHT), 0.f, 0.f, float(JB_DLG_WIDTH), float(JB_DLG_HEIGHT), RGBA(255, 255, 255, 255));
 
     wchar_t szName[128] = { 0, };
     GetItemName(JewelItemTypes[m_iDialogJewel], 0, szName);
@@ -410,7 +395,7 @@ void CNewUIJewelBank::RenderTakeDialog()
     // Amount box.
     int iBoxX = iDlgX + (JB_DLG_WIDTH - 90) / 2;
     int iBoxY = iDlgY + 58;
-    RenderImageStretch(IMAGE_JB_ROW, float(iBoxX), float(iBoxY), 90.f, 20.f, 0.f, 0.f, 88.f, 30.f, RGBA(255, 255, 255, 255));
+    RenderImageStretch(IMAGE_JB_ROW, float(iBoxX), float(iBoxY), 90.f, 20.f, 0.f, 0.f, 164.f, 24.f, RGBA(255, 255, 255, 255));
     if (m_szAmount[0] != 0)
     {
         // RenderText com string vazia desenha lixo (reusa o último glifo).
@@ -427,11 +412,12 @@ void CNewUIJewelBank::RenderTakeDialog()
     m_bTakeHover = SEASON3B::CheckMouseIn(iTakeX, iBtnY, 62, 22);
     m_bCloseHover = SEASON3B::CheckMouseIn(iCloseX, iBtnY, 62, 22);
 
-    RenderImageStretch(IMAGE_JB_ROW, float(iTakeX), float(iBtnY), 62.f, 22.f, 0.f, 0.f, 88.f, 30.f, m_bTakeHover ? RGBA(255, 255, 255, 255) : RGBA(200, 200, 200, 255));
-    RenderImageStretch(IMAGE_JB_ROW, float(iCloseX), float(iBtnY), 62.f, 22.f, 0.f, 0.f, 88.f, 30.f, m_bCloseHover ? RGBA(255, 255, 255, 255) : RGBA(200, 200, 200, 255));
+    RenderImageStretch(IMAGE_JB_BTN, float(iTakeX), float(iBtnY), 62.f, 22.f, 0.f, 0.f, 62.f, 22.f, m_bTakeHover ? RGBA(255, 255, 255, 255) : RGBA(210, 210, 210, 255));
+    RenderImageStretch(IMAGE_JB_BTN, float(iCloseX), float(iBtnY), 62.f, 22.f, 0.f, 0.f, 62.f, 22.f, m_bCloseHover ? RGBA(255, 255, 255, 255) : RGBA(210, 210, 210, 255));
 
+    // Texto escuro — o botão da skin é dourado claro.
     g_pRenderText->SetFont(g_hFontBold);
-    g_pRenderText->SetTextColor(255, 204, 66, 255);
+    g_pRenderText->SetTextColor(45, 30, 8, 255);
     g_pRenderText->RenderText(iTakeX, iBtnY + 6, L"Take", 62, 0, RT3_SORT_CENTER);
     g_pRenderText->RenderText(iCloseX, iBtnY + 6, L"Close", 62, 0, RT3_SORT_CENTER);
 }
@@ -476,22 +462,16 @@ void CNewUIJewelBank::RequestSync()
 
 void CNewUIJewelBank::LoadImages()
 {
-    LoadBitmap(L"Interface\\newui_msgbox_back.jpg", IMAGE_JB_BACK, GL_LINEAR);
-    LoadBitmap(L"Interface\\newui_item_back04.tga", IMAGE_JB_FRAME_TOP, GL_LINEAR);
-    LoadBitmap(L"Interface\\newui_item_back02-L.tga", IMAGE_JB_FRAME_LEFT, GL_LINEAR);
-    LoadBitmap(L"Interface\\newui_item_back02-R.tga", IMAGE_JB_FRAME_RIGHT, GL_LINEAR);
-    LoadBitmap(L"Interface\\newui_item_back03.tga", IMAGE_JB_FRAME_BOTTOM, GL_LINEAR);
     LoadBitmap(L"Local\\JewelBank\\jb_row.tga", IMAGE_JB_ROW, GL_LINEAR);
     LoadBitmap(L"Local\\JewelBank\\jb_arrow.tga", IMAGE_JB_ARROW, GL_LINEAR);
+    LoadBitmap(L"Local\\JewelBank\\jb_popup.tga", IMAGE_JB_POPUP, GL_LINEAR);
+    LoadBitmap(L"Local\\JewelBank\\jb_btn.tga", IMAGE_JB_BTN, GL_LINEAR);
 }
 
 void CNewUIJewelBank::UnloadImages()
 {
-    DeleteBitmap(IMAGE_JB_BACK);
-    DeleteBitmap(IMAGE_JB_FRAME_TOP);
-    DeleteBitmap(IMAGE_JB_FRAME_LEFT);
-    DeleteBitmap(IMAGE_JB_FRAME_RIGHT);
-    DeleteBitmap(IMAGE_JB_FRAME_BOTTOM);
     DeleteBitmap(IMAGE_JB_ROW);
     DeleteBitmap(IMAGE_JB_ARROW);
+    DeleteBitmap(IMAGE_JB_POPUP);
+    DeleteBitmap(IMAGE_JB_BTN);
 }

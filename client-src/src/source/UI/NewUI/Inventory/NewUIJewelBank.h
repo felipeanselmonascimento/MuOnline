@@ -32,32 +32,26 @@ namespace SEASON3B
     public:
         enum IMAGE_LIST
         {
-            // Standard frame (shared indices, same files as the other windows).
-            IMAGE_JB_BACK = CNewUIMessageBoxMng::IMAGE_MSGBOX_BACK,			//. newui_msgbox_back.jpg
-            IMAGE_JB_FRAME_TOP = CNewUIMyInventory::IMAGE_INVENTORY_BACK_TOP2,	//. newui_item_back04.tga (190,64) — com X no canto
-            IMAGE_JB_FRAME_LEFT = CNewUIMyInventory::IMAGE_INVENTORY_BACK_LEFT,	//. newui_item_back02-l.tga (21,320)
-            IMAGE_JB_FRAME_RIGHT = CNewUIMyInventory::IMAGE_INVENTORY_BACK_RIGHT,	//. newui_item_back02-r.tga (21,320)
-            IMAGE_JB_FRAME_BOTTOM = CNewUIMyInventory::IMAGE_INVENTORY_BACK_BOTTOM,	//. newui_item_back03.tga (190,45)
-
-            // MuPad skin pieces.
-            IMAGE_JB_ROW = BITMAP_JEWEL_BANK_BEGIN,	// jb_row.OZT   (88x30, dark bar)
+            // Skin "relicário antigo" (arte própria, Data\Local\JewelBank).
+            IMAGE_JB_ROW = BITMAP_JEWEL_BANK_BEGIN,	// jb_row.OZT   (164x24, dark bar)
             IMAGE_JB_ARROW,							// jb_arrow.OZT (20x69, 3 states 20x23)
+            IMAGE_JB_POPUP,							// jb_popup.OZT (150x118, fundo do diálogo de saque)
+            IMAGE_JB_BTN,							// jb_btn.OZT   (62x22, botão dourado Take/Close)
         };
 
         enum
         {
             JEWEL_TYPE_COUNT = 10,
 
-            JB_WIDTH = 190,
-            JB_HEIGHT = 339,
-            JB_ROW_START_Y = 52,
+            // Sem painel de fundo: a janela são 11 barras empilhadas — a do
+            // título ("Jewels Bank") + as 10 de joia.
             JB_ROW_STEP = 24,
             JB_ROW_HEIGHT = 24,
-            JB_ROW_MARGIN_X = 13,
+            JB_ROW_MARGIN_X = 0,
+            JB_ROW_START_Y = JB_ROW_STEP,
+            JB_WIDTH = 164,
+            JB_HEIGHT = JB_ROW_STEP * (JEWEL_TYPE_COUNT + 1),
             JB_ROW_WIDTH = JB_WIDTH - JB_ROW_MARGIN_X * 2,
-            // Kept at its native size (newui_item_back03.tga is 190x45) — stretching it
-            // shorter squashes the border artwork instead of trimming empty space.
-            JB_FOOTER_HEIGHT = 45,
 
             // "Take amount" dialog (opens when a row with stock is clicked).
             JB_DLG_WIDTH = 150,

@@ -433,7 +433,7 @@ bool CNewUISystem::LoadMainSceneInterface()
     if (m_pNewMiniMap->Create(m_pNewUIMng, 0, 0) == false)
         return false;
 
-    // MuLipex: Jewels Bank centralizada na tela (190x339 no espaço 640x480).
+    // MuLipex: Jewels Bank centralizada na tela (11 barras empilhadas, no espaço 640x480).
     m_pNewJewelBank = new CNewUIJewelBank;
     if (m_pNewJewelBank->Create(m_pNewUI3DRenderMng, m_pNewUIMng,
         (640 - CNewUIJewelBank::JB_WIDTH) / 2, (480 - CNewUIJewelBank::JB_HEIGHT) / 2) == false)
