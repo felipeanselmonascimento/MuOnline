@@ -105,7 +105,7 @@ void CNewUIJewelBank::SetPos(int x, int y)
     for (int i = 0; i < JEWEL_TYPE_COUNT; i++)
     {
         int iRowY = m_Pos.y + JB_ROW_START_Y + i * JB_ROW_STEP;
-        m_BtnTake[i].ChangeButtonInfo(m_Pos.x + JB_ROW_MARGIN_X + JB_ROW_WIDTH - 22, iRowY, 20, 23);
+        m_BtnTake[i].ChangeButtonInfo(m_Pos.x + JB_ROW_MARGIN_X + JB_ROW_WIDTH + 4, iRowY + 5, 15, 12);
     }
 }
 
@@ -192,7 +192,7 @@ void CNewUIJewelBank::Render3D()
             continue;
         }
 
-        ::RenderItem3D(float(m_Pos.x + JB_ROW_MARGIN_X + 2), float(iRowY + 1), 20.f, 22.f, JewelItemTypes[i], 0, 0, 0, false, JewelIconScale[i]);
+        ::RenderItem3D(float(m_Pos.x + JB_ROW_MARGIN_X + 6), float(iRowY + 3), 18.f, 18.f, JewelItemTypes[i], 0, 0, 0, false, JewelIconScale[i]);
     }
 }
 
@@ -203,13 +203,26 @@ bool CNewUIJewelBank::IsVisible() const
 
 void CNewUIJewelBank::RenderFrame()
 {
-    // Barra de título: a mesma arte das linhas, com "Jewels Bank" centralizado.
-    RenderImageStretch(IMAGE_JB_ROW, float(m_Pos.x), float(m_Pos.y), float(JB_ROW_WIDTH), float(JB_ROW_HEIGHT), 0.f, 0.f, 164.f, 24.f, RGBA(255, 255, 255, 255));
+    const float x = float(m_Pos.x);
+    // 9-slice vertical da moldura do Mudream: topo e base nativos, meio esticado.
+    RenderImageStretch(IMAGE_JB_TOP, x, float(m_Pos.y),
+        float(JB_WIDTH), float(JB_TOP_H), 0.f, 0.f, 329.f, 75.f, RGBA(255, 255, 255, 255));
+    RenderImageStretch(IMAGE_JB_MID, x, float(m_Pos.y + JB_TOP_H),
+        float(JB_WIDTH), float(JB_MID_H), 0.f, 0.f, 329.f, 279.f, RGBA(255, 255, 255, 255));
+    RenderImageStretch(IMAGE_JB_BOTTOM, x, float(m_Pos.y + JB_TOP_H + JB_MID_H),
+        float(JB_WIDTH), float(JB_BOTTOM_H), 0.f, 0.f, 329.f, 38.f, RGBA(255, 255, 255, 255));
 
+    // "Jewels Bank" sobre a barra vermelha.
     g_pRenderText->SetFont(g_hFontBold);
     g_pRenderText->SetBgColor(0, 0, 0, 0);
-    g_pRenderText->SetTextColor(255, 204, 66, 255);
-    g_pRenderText->RenderText(m_Pos.x, m_Pos.y + 7, L"Jewels Bank", JB_ROW_WIDTH, 0, RT3_SORT_CENTER);
+    g_pRenderText->SetTextColor(255, 220, 150, 255);
+    g_pRenderText->RenderText(m_Pos.x, m_Pos.y + JB_TITLE_Y, L"Jewels Bank", JB_WIDTH, 0, RT3_SORT_CENTER);
+
+    // Botão de fechar (X) no canto direito da barra de título.
+    bool bCloseHover = SEASON3B::CheckMouseIn(m_Pos.x + JB_CLOSE_X, m_Pos.y + JB_CLOSE_Y, JB_CLOSE_SIZE, JB_CLOSE_SIZE);
+    RenderImageStretch(IMAGE_JB_CLOSE, float(m_Pos.x + JB_CLOSE_X), float(m_Pos.y + JB_CLOSE_Y),
+        float(JB_CLOSE_SIZE), float(JB_CLOSE_SIZE), 0.f, 0.f, 10.f, 10.f,
+        bCloseHover ? RGBA(255, 255, 255, 255) : RGBA(210, 200, 160, 255));
 }
 
 void CNewUIJewelBank::RenderRows()
@@ -219,24 +232,24 @@ void CNewUIJewelBank::RenderRows()
         int iRowX = m_Pos.x + JB_ROW_MARGIN_X;
         int iRowY = m_Pos.y + JB_ROW_START_Y + i * JB_ROW_STEP;
 
+        // Fundo de cada linha (ingame_Box.png do Mudream, 640x164). Realça sob o
+        // mouse (branco cheio) vs. levemente escurecido.
         bool bHover = SEASON3B::CheckMouseIn(iRowX, iRowY, JB_ROW_WIDTH, JB_ROW_HEIGHT);
-        DWORD dwRowColor = bHover ? RGBA(255, 255, 255, 255) : RGBA(200, 200, 200, 255);
-        // jb_row.tga is 164x24 inside a power-of-2 padded texture — stretch only
-        // the real image region, otherwise the art shrinks inside the quad.
-        RenderImageStretch(IMAGE_JB_ROW, float(iRowX), float(iRowY), float(JB_ROW_WIDTH), float(JB_ROW_HEIGHT), 0.f, 0.f, 164.f, 24.f, dwRowColor);
+        RenderImageStretch(IMAGE_JB_ROWBG, float(iRowX), float(iRowY), float(JB_ROW_WIDTH), float(JB_ROW_HEIGHT), 0.f, 0.f, 640.f, 164.f,
+            bHover ? RGBA(255, 255, 255, 255) : RGBA(205, 205, 210, 255));
 
         wchar_t szName[128] = { 0, };
         GetItemName(JewelItemTypes[i], 0, szName);
 
         g_pRenderText->SetFont(g_hFont);
         g_pRenderText->SetBgColor(0, 0, 0, 0);
-        g_pRenderText->SetTextColor(255, 204, 66, 255);
-        g_pRenderText->RenderText(iRowX + 28, iRowY + 7, szName);
+        g_pRenderText->SetTextColor(255, 210, 90, 255);
+        g_pRenderText->RenderText(iRowX + 26, iRowY + 6, szName);
 
         wchar_t szCount[16] = { 0, };
         mu_swprintf(szCount, L"%d", m_Counts[i]);
-        g_pRenderText->SetTextColor(255, 230, 120, 255);
-        g_pRenderText->RenderText(iRowX, iRowY + 7, szCount, JB_ROW_WIDTH - 26, 0, RT3_SORT_RIGHT);
+        g_pRenderText->SetTextColor(255, 235, 140, 255);
+        g_pRenderText->RenderText(iRowX, iRowY + 6, szCount, JB_ROW_WIDTH - 10, 0, RT3_SORT_RIGHT);
 
         if (m_Counts[i] > 0)
         {
@@ -250,6 +263,15 @@ bool CNewUIJewelBank::BtnProcess()
     if (m_iDialogJewel >= 0)
     {
         return ProcessTakeDialog();
+    }
+
+    // Botão de fechar (X) da barra de título.
+    if (SEASON3B::IsRelease(VK_LBUTTON) &&
+        SEASON3B::CheckMouseIn(m_Pos.x + JB_CLOSE_X, m_Pos.y + JB_CLOSE_Y, JB_CLOSE_SIZE, JB_CLOSE_SIZE))
+    {
+        g_pNewUISystem->Hide(SEASON3B::INTERFACE_JEWEL_BANK);
+        PlayBuffer(SOUND_CLICK01);
+        return true;
     }
 
     for (int i = 0; i < JEWEL_TYPE_COUNT; i++)
@@ -270,7 +292,7 @@ bool CNewUIJewelBank::BtnProcess()
         for (int i = 0; i < JEWEL_TYPE_COUNT; i++)
         {
             int iRowY = m_Pos.y + JB_ROW_START_Y + i * JB_ROW_STEP;
-            if (m_Counts[i] > 0 && SEASON3B::CheckMouseIn(m_Pos.x + JB_ROW_MARGIN_X, iRowY, JB_ROW_WIDTH - 24, JB_ROW_HEIGHT))
+            if (m_Counts[i] > 0 && SEASON3B::CheckMouseIn(m_Pos.x + JB_ROW_MARGIN_X, iRowY, JB_ROW_WIDTH, JB_ROW_HEIGHT))
             {
                 OpenTakeDialog(i);
                 return true;
@@ -466,6 +488,11 @@ void CNewUIJewelBank::LoadImages()
     LoadBitmap(L"Local\\JewelBank\\jb_arrow.tga", IMAGE_JB_ARROW, GL_LINEAR);
     LoadBitmap(L"Local\\JewelBank\\jb_popup.tga", IMAGE_JB_POPUP, GL_LINEAR);
     LoadBitmap(L"Local\\JewelBank\\jb_btn.tga", IMAGE_JB_BTN, GL_LINEAR);
+    LoadBitmap(L"Local\\JewelBank\\jb_top.tga", IMAGE_JB_TOP, GL_LINEAR);
+    LoadBitmap(L"Local\\JewelBank\\jb_mid.tga", IMAGE_JB_MID, GL_LINEAR);
+    LoadBitmap(L"Local\\JewelBank\\jb_bottom.tga", IMAGE_JB_BOTTOM, GL_LINEAR);
+    LoadBitmap(L"Local\\JewelBank\\jb_close.tga", IMAGE_JB_CLOSE, GL_LINEAR);
+    LoadBitmap(L"Local\\JewelBank\\jb_rowbg.tga", IMAGE_JB_ROWBG, GL_LINEAR);
 }
 
 void CNewUIJewelBank::UnloadImages()
@@ -474,4 +501,9 @@ void CNewUIJewelBank::UnloadImages()
     DeleteBitmap(IMAGE_JB_ARROW);
     DeleteBitmap(IMAGE_JB_POPUP);
     DeleteBitmap(IMAGE_JB_BTN);
+    DeleteBitmap(IMAGE_JB_TOP);
+    DeleteBitmap(IMAGE_JB_MID);
+    DeleteBitmap(IMAGE_JB_BOTTOM);
+    DeleteBitmap(IMAGE_JB_CLOSE);
+    DeleteBitmap(IMAGE_JB_ROWBG);
 }

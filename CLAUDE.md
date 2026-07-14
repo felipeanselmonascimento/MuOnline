@@ -139,10 +139,10 @@ O Tab abre um painel quadrado 340x340 no topo direito (constantes `MMP_*` em
 ## Jewel Bank (feature própria, jul/2026)
 
 Banco de joias por conta (compartilhado entre personagens). Tecla **J** (ou `/jbank`,
-`/banco`) abre/fecha a janela "Jewels Bank": **11 barras flutuantes empilhadas**
-(164x264, centralizada, sem painel de fundo nem moldura) — barra de título +
-10 tipos de joia com ícone 3D, quantidade e seta dourada de saque (1); fecha com
-J/ESC (não tem X). Clicar na barra abre popup com campo de quantidade (abre
+`/banco`) abre/fecha a janela "Jewels Bank": **janela emoldurada 216x342** (arte do
+Mudream, 9-slice vertical topo/meio/base + barra vermelha de título com X) — 10 barras
+de joia com ícone 3D, quantidade e seta de saque (1) **fora da barra, à direita**;
+fecha com J/ESC/X. Clicar na barra abre popup com campo de quantidade (abre
 **vazio**; Take sem número não faz nada) + Take/Close (saque em lote, máx. 999,
 sai empilhado). Depósito é **Ctrl+botão direito** numa joia no inventário
 (deposita a pilha inteira daquele slot); não existe botão de depósito na janela.
@@ -161,12 +161,16 @@ sai empilhado). Depósito é **Ctrl+botão direito** numa joia no inventário
   chat); botões enviam subcomandos como chat público. Tecla J em `NewUIHotKey.cpp`;
   comando em `CheckCommand` (ZzzInterface.cpp). Saque chega pelo pacote de loot (0x22)
   — o "Obtained" é suprimido enquanto a janela está visível.
-- **Skin**: arte própria "relicário antigo" (feita em PNG → TGA 32-bit sem compressão
-  → OZT) em `client-game\Data\Local\JewelBank\` — `jb_row.OZT` (barra 164x24, também é
-  a barra de título), `jb_arrow.OZT` (seta 3 estados 20x23), `jb_btn.OZT` (botão
-  dourado 62x22, texto escuro por cima), `jb_popup.OZT` (fundo do popup 150x118) —
-  índices `BITMAP_JEWEL_BANK_BEGIN`; fontes TGA versionadas em
-  `client-src/mulipex-data/JewelBank/`. Não usa mais as peças `newui_item_back*`.
+- **Skin** (reskin jul/2026, arte extraída da interface do Mudream com `tools/dreamimg.py`;
+  PNG → TGA 32-bit sem compressão → OZT) em `client-game\Data\Local\JewelBank\` —
+  `jb_top/jb_mid/jb_bottom.OZT` (moldura 9-slice vertical, 329 de largura nativa,
+  de `panel_top/mid/bottom`), `jb_close.OZT` (X 10x10), `jb_rowbg.OZT` (fundo de cada
+  barra, de `ingame_Box.png` 640x164), `jb_arrow.OZT` (seta de saque 3 estados, de
+  `MacroUI_Start`), `jb_row.OZT` (arte antiga, hoje só realce no popup), `jb_btn.OZT`
+  (botão dourado 62x22), `jb_popup.OZT` (fundo do popup 150x118) — índices
+  `BITMAP_JEWEL_BANK_BEGIN`; fontes TGA versionadas em `client-src/mulipex-data/JewelBank/`.
+  Layout todo em constantes `JB_*` no `NewUIJewelBank.h`. Não usa mais as peças
+  `newui_item_back*`.
 
 Armadilhas de UI aprendidas nessa feature (valem para qualquer janela nova):
 - **Texturas são padded para potência de 2**: desenhar OZT com UV 0..1 encolhe a arte
@@ -216,17 +220,21 @@ do `client-game` diz qual arquivo falhou.
 
 ### Interface do Mudream (`.tdream/.pdream/.jdream`) — cifra rachada (jul/2026)
 
-A interface do Mudream é cifra **trivial**: **XOR de chave de 3 bytes `58 B6 85`** por cima
-de um arquivo de imagem padrão. `.tdream` = TGA, `.jdream` = JPG, `.pdream` = PNG. Decripta:
-`plain[i] = cipher[i] ^ [0x58,0xB6,0x85][i%3]`. Prova: `mini_map_ui_cancel.tdream` decripta
-num TGA 144×232 32-bit válido (header `00 00 02 ...`, tamanho bate). Como a chave foi achada
-assumindo TGA (`plain[0:3]=00 00 02`), pra `.jdream`/`.pdream` confirmar a chave com a
-assinatura do formato (JPG `FF D8 FF`, PNG `89 50 4E 47`) — provavelmente a mesma chave.
+A interface do Mudream é cifra **trivial**: **XOR de chave de 3 bytes por cima de um arquivo
+de imagem padrão**, com uma **chave por formato** (cada uma derivada da assinatura do formato):
+- `.tdream` = TGA → chave **`58 B6 85`** (assinatura `00 00 02`)
+- `.jdream` = JPG → chave **`8D 39 1C`** (assinatura `FF D8 FF`)
+- `.pdream` = PNG → chave **`3A EC 29`** (assinatura `89 50 4E 47`)
+
+Decripta: `plain[i] = cipher[i] ^ key[i%3]`. Ferramenta: **`tools/dreamimg.py`** (lista
+dimensões ou extrai tudo com `--extract`). Provas: `mini_map_ui_cancel.tdream` → TGA 144×232;
+`accept_box01.jdream` → JFIF; `CollectionItemIcon.pdream` → assinatura PNG. Todos batem.
 
 Uso prático: decriptar `.tdream` → salvar como `.OZT` (é só prefixar 4 bytes de header OZT,
-ex.: `00 00 02 00`, no TGA); `.jdream` → `.OZJ` (24 bytes de header). Aí o nosso cliente lê
-direto. **Então TODA a arte de UI do Mudream (~1.086 arquivos: telas de login, molduras,
-ícones, painéis) é reaproveitável.**
+ex.: `00 00 02 00`, no TGA); `.jdream` → `.OZJ` (24 bytes de header) ou usar o JPG direto;
+`.pdream` → PNG direto. Aí o nosso cliente lê. **TODA a arte de UI do Mudream (~1.086
+arquivos: telas de login, molduras, ícones, painéis) é reaproveitável.** Extração completa
+(~975 imagens) já feita em `C:\Users\felip\Desktop\Mudream-Interface-PNG` (não versionado).
 
 Fronteira importante (regra geral do projeto): **asset (arte/modelo/som) é portável; sistema
 (comportamento) não** — copiar a IMAGEM de uma janela/ícone é fácil (extrair + apontar, tipo

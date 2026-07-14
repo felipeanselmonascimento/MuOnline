@@ -32,31 +32,49 @@ namespace SEASON3B
     public:
         enum IMAGE_LIST
         {
-            // Skin "relicário antigo" (arte própria, Data\Local\JewelBank).
-            IMAGE_JB_ROW = BITMAP_JEWEL_BANK_BEGIN,	// jb_row.OZT   (164x24, dark bar)
-            IMAGE_JB_ARROW,							// jb_arrow.OZT (20x69, 3 states 20x23)
+            IMAGE_JB_ROW = BITMAP_JEWEL_BANK_BEGIN,	// jb_row.OZT   (164x24, realce de hover)
+            IMAGE_JB_ARROW,							// jb_arrow.OZT (20x69, seta de saque, 3 estados)
             IMAGE_JB_POPUP,							// jb_popup.OZT (150x118, fundo do diálogo de saque)
             IMAGE_JB_BTN,							// jb_btn.OZT   (62x22, botão dourado Take/Close)
+            // Moldura 9-slice do Mudream (panel_top/mid/bottom, 329 de largura).
+            IMAGE_JB_TOP,							// jb_top.OZT    (329x75, topo + barra vermelha)
+            IMAGE_JB_MID,							// jb_mid.OZT    (329x279, meio esticável)
+            IMAGE_JB_BOTTOM,						// jb_bottom.OZT (329x38, base)
+            IMAGE_JB_CLOSE,							// jb_close.OZT  (10x10, X dourado)
+            IMAGE_JB_ROWBG,							// jb_rowbg.OZT  (640x164, ingame_Box, fundo de cada linha)
         };
 
         enum
         {
             JEWEL_TYPE_COUNT = 10,
 
-            // Sem painel de fundo: a janela são 11 barras empilhadas — a do
-            // título ("Jewels Bank") + as 10 de joia.
-            JB_ROW_STEP = 24,
-            JB_ROW_HEIGHT = 24,
-            JB_ROW_MARGIN_X = 0,
-            JB_ROW_START_Y = JB_ROW_STEP,
-            JB_WIDTH = 164,
-            JB_HEIGHT = JB_ROW_STEP * (JEWEL_TYPE_COUNT + 1),
-            JB_ROW_WIDTH = JB_WIDTH - JB_ROW_MARGIN_X * 2,
+            // Janela montada em 3 peças (9-slice vertical): topo e base nativos
+            // (nítidos), meio esticado. Largura nativa 329 (sem distorção horizontal).
+            JB_WIDTH = 216,			// mais estreito (arte 329 comprimida)
+            JB_TOP_H = 40,			// topo mais baixo (arte 75 comprimida)
+            JB_BOTTOM_H = 38,		// altura da peça de base
+            JB_MID_H = 264,			// meio (cabe 10 linhas de 26)
+            JB_HEIGHT = JB_TOP_H + JB_MID_H + JB_BOTTOM_H,	// 342
+
+            JB_TITLE_Y = 23,		// "Jewels Bank" sobre a barra vermelha
+            JB_ROW_START_Y = 44,	// y da 1ª linha (logo abaixo do topo)
+            JB_ROW_STEP = 26,		// espaçamento entre joias
+            JB_ROW_HEIGHT = 23,
+            JB_ROW_MARGIN_X = 16,	// recuo lateral (dentro da moldura)
+            // -20 reserva a faixa à direita pra seta de saque ficar FORA da barra.
+            JB_ROW_WIDTH = JB_WIDTH - JB_ROW_MARGIN_X * 2 - 20,	// 178
+
+            // Botão de fechar (X) — bem pequeno, no círculo à direita do título.
+            // O círculo é parte da arte do topo, então a posição escala com JB_WIDTH
+            // (199 quando JB_WIDTH era 230 → proporcional).
+            JB_CLOSE_SIZE = 8,
+            JB_CLOSE_X = 187,
+            JB_CLOSE_Y = 24,
 
             // "Take amount" dialog (opens when a row with stock is clicked).
             JB_DLG_WIDTH = 150,
             JB_DLG_HEIGHT = 118,
-            JB_DLG_OFFSET_Y = 110,
+            JB_DLG_OFFSET_Y = 130,
             JB_AMOUNT_MAX_DIGITS = 3,
         };
 
