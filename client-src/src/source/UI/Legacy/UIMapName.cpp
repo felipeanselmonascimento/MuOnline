@@ -117,6 +117,10 @@ void CUIMapName::InitImgPathMap()
     m_mapImgPath[72] = strFolderName + L"EmpireGuardian.tga";
     m_mapImgPath[79] = strFolderName + L"MapName_MarketRolen.tga";
 
+    // MuLipex: mapa custom Shadow Abyss (World96 = mapa 95). Banner proprio em
+    // Data\Local\<ML>\ImgsMapName\shadowabyss.OZT.
+    m_mapImgPath[95] = strFolderName + L"shadowabyss.tga";
+
 #ifdef ASG_ADD_MAP_KARUTAN
     m_mapImgPath[80] = strFolderName + L"MapName_Karutan.tga";
     m_mapImgPath[81] = strFolderName + L"MapName_Karutan.tga";
@@ -153,7 +157,13 @@ void CUIMapName::ShowMapName()
         ::wcscpy(szImgPath, m_mapImgPath[gMapManager.WorldActive].data());
 
         DeleteBitmap(BITMAP_INTERFACE_EX + 45);
-        LoadBitmap(szImgPath, BITMAP_INTERFACE_EX + 45);
+        // MuLipex: mapas custom (ex.: Shadow Abyss/World96) nao tem entrada em m_mapImgPath,
+        // entao szImgPath fica vazio e LoadBitmap("") estoura o popup "LoadBitmap Failed: Data\".
+        // So carrega o banner de nome do mapa quando ha um caminho valido.
+        if (szImgPath[0] != L'\0')
+        {
+            LoadBitmap(szImgPath, BITMAP_INTERFACE_EX + 45);
+        }
 
         m_nOldWorld = gMapManager.WorldActive;
 
