@@ -200,7 +200,7 @@ customização (interface, sons, mapas, modelos). NÃO são do projeto, só refe
 
 | Pasta | Conteúdo |
 |---|---|
-| `C:\Users\felip\Downloads\Mudream.online (28.05.26)\Mudream.online\Data` | 30k arquivos, 3.1 GB. **Season 6 — compatível com o cliente.** ~13k OZJ + 2.5k OZT + modelos `.bmd` em formato padrão (usáveis). Tem o mapa **Shadow Abyss** (`World2`/`Object2` — é o mapa 1 lá, sem nenhum arquivo protegido), set visual "Abyssal" (`Item\CustomItem\Skin\Abyssal`), monstro Abyssal Dreadwing. Os ~1.086 `.tdream/.pdream/.jdream` são só a **interface proprietária deles** (cifrada) — irrelevante, já que fazemos a nossa; todo o resto (mapas, modelos, itens) está aberto. |
+| `C:\Users\felip\Downloads\Mudream.online (28.05.26)\Mudream.online\Data` | 30k arquivos, 3.1 GB. **Season 6 — compatível com o cliente.** ~13k OZJ + 2.5k OZT + modelos `.bmd` em formato padrão (usáveis; ver `Monster\CustomMonsters\`, ~220 modelos custom — foi de lá que veio o Abbadon do Muggron). Set visual "Abyssal" (`Item\CustomItem\Skin\Abyssal`). ⚠️ O mapa **Shadow Abyss** (`World2`/`Object2`) **NÃO é utilizável** — ver a seção de mapas abaixo. Os ~1.086 `.tdream/.pdream/.jdream` são a interface proprietária deles (cifrada), irrelevante já que fazemos a nossa. |
 | `C:\Users\felip\Downloads\MuPad 10-07-26\MuPad\Data` | 22k arquivos, 1.8 GB. `Interface\` já extraída para `C:\Users\felip\Desktop\MuPad-Interface` (748 imagens: telas de login, ícones de skill, backpanels, GFx, InGameShop, MacroUI). |
 
 Regras ao usar: **backup antes de sobrescrever**; asset com o mesmo nome do original é
@@ -219,6 +219,26 @@ aqui a origem para poder refazer após recriar o `client-game`. Trocas aplicadas
   texturas dele `daimer462.ozj / daimer4621.ozt / daimer4621_R.ozj / daimer462_R.ozj`
   copiadas pra `Data\Monster\`. Linha `700	1	"Muggron"` adicionada antes do `end` em
   `client-game\Data\Local\Eng\NpcName_Eng.txt` (backup `.bak-muggron` ao lado).
+
+## Mapas de terceiros: o que dá e o que não dá (investigado jul/2026)
+
+Tentativa de portar o **Shadow Abyss** do Mudream — **inviável sem reverter o formato deles**.
+O motivo (medido, não suposto): os arquivos de terreno daquele mapa estão num formato de
+cliente mais novo, com header versionado — `EncTerrain2.att` começa com `ATT\x01` (131.114 B)
+e `EncTerrain2.map` com `MAP\x01`. Nosso cliente S6 espera o formato clássico: XOR
+`MapFileDecrypt` e tamanho exato 65.540 ou 131.076 B (`OpenTerrainAttribute` em
+`ZzzLodTerrain.cpp` devolve -1 fora disso). O servidor idem — embute `Resources\Terrain{N+1}.att`
+cru (65.539 B). Tentativas de quebrar a cifra deles falharam (XOR de chave repetida em vários
+comprimentos, chave `webzen#@!01...`, 3DES-ECB em vários offsets).
+
+Detalhe revelador: **só o Shadow Abyss** usa esse formato novo — os outros mapas do Mudream
+(World1/3/4...) estão no formato clássico (65.540 B, header `8be5...`). Ou seja, é um mapa
+custom feito com ferramentas novas, não um mapa Webzen qualquer.
+
+Conclusão prática: **modelos (`.bmd`) e texturas de terceiros são portáveis; mapas custom de
+season nova, não.** Para ter mapa novo, os caminhos são: (a) usar mapa de um cliente S6 no
+formato clássico, (b) editar/criar terreno com editor de mapas de MU que gere o formato
+clássico, ou (c) reverter o formato ATT/MAP v1 (projeto à parte).
 
 ## Bosses customizados (receita validada com o Muggron, jul/2026)
 
