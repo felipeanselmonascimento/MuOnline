@@ -362,6 +362,16 @@ com Name `.smd` e mesh/bone sãos; as texturas que os modelos pedem (`deep_wall*
   o mesmo das cidades. Adicionado spawn em 123,122 (safezone) no mapa 95 — `MonsterSpawnArea`
   no banco + `CreateNpcSpawns` no `ShadowAbyss.cs`. NÃO precisa mexer no cliente (ele já
   renderiza o NPC 240). Só reiniciar o servidor. Clicar abre o Vault da conta.
+- **Entrada na lista de Move (tecla M):** a lista da janela de move é **client-side**, do
+  arquivo `Data\Local\<ML>\movereq_<ML>.bmd` (e o `Movereq.bmd` sem idioma) — `int count` +
+  N registros de **84 bytes** com **BuxConvert** (XOR `FC CF AB`); struct
+  `<i(index) 32s(main) 32s(sub) i(reqLvl) i(maxLvl) i(zen) i(gateNum)>`. A **ordem da janela =
+  ordem do arquivo**; os últimos registros costumam ser slots vazios (idx=0) de reserva. O
+  cliente envia o campo **`index`** no warp (`SendWarpCommandRequest`), que tem que casar com a
+  **`WarpInfo.Index` do servidor** (Shadow Abyss = 49); `iGateNum` é só display. Adicionado o
+  registro "Shadow Abyss" (index 49, lvl 1, 5000 zen) logo após "Devias4" nos 4 arquivos —
+  dado puro, sem recompilar. Refazer após recriar `client-game`: script no scratchpad (parse
+  count+registros, insere após Devias4, consome 1 slot vazio pra manter o tamanho).
 - **Minimapa (Tab):** nosso sistema usa `World<N>\mini_map.OZT` (igual à troca do Lorencia).
   O Mudream guarda os minimapas como PNG em `Interface\NaviMap\Navimap<N>.png` (Navimap02 =
   World2 = Shadow Abyss). Converter PNG→`mini_map.OZT` (TGA 32-bit + header OZT `00 00 02 00`,
