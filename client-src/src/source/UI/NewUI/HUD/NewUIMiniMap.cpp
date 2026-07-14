@@ -63,20 +63,20 @@ bool SEASON3B::CNewUIMiniMap::Create(CNewUIManager* pNewUIMng, int x, int y)
 
     SetPos(x, y);
 
-    // Level 0 fits the whole rotated map inside the panel (overview mode);
-    // the other levels are hero-centered zoom steps.
-    m_Lenth[0].x = 240;
-    m_Lenth[1].x = 500;
+    // Hero-centered zoom steps, capped at +-30% around the original client
+    // scale (800). Wheel zoom walks levels 0..4; index 5 is an unused spare.
+    m_Lenth[0].x = 560;
+    m_Lenth[1].x = 680;
     m_Lenth[2].x = 800;
-    m_Lenth[3].x = 1100;
-    m_Lenth[4].x = 1400;
-    m_Lenth[5].x = 1800;
-    m_Lenth[0].y = 240;
-    m_Lenth[1].y = 500;
+    m_Lenth[3].x = 920;
+    m_Lenth[4].x = 1040;
+    m_Lenth[5].x = 1040;
+    m_Lenth[0].y = 560;
+    m_Lenth[1].y = 680;
     m_Lenth[2].y = 800;
-    m_Lenth[3].y = 1100;
-    m_Lenth[4].y = 1400;
-    m_Lenth[5].y = 1800;
+    m_Lenth[3].y = 920;
+    m_Lenth[4].y = 1040;
+    m_Lenth[5].y = 1040;
     m_MiniPos = 2;
     m_bSuccess = false;
     return true;
@@ -374,17 +374,10 @@ void SEASON3B::CNewUIMiniMap::RenderAutoWalkRoute(float W, float H, float Tx, fl
 
 void SEASON3B::CNewUIMiniMap::GetViewAnchor(float W, float H, float& Tx, float& Ty)
 {
-    if (m_MiniPos == 0)
-    {
-        // Overview: anchor at the map center, so the whole map stays visible.
-        Tx = W * 0.5f;
-        Ty = H * 0.5f;
-    }
-    else
-    {
-        Ty = ((float)Hero->PositionX / 256.f) * H;
-        Tx = ((float)Hero->PositionY / 256.f) * W;
-    }
+    // All zoom levels are hero-centered (the old whole-map overview mode was
+    // dropped along with the wide 240..1800 zoom range).
+    Ty = ((float)Hero->PositionX / 256.f) * H;
+    Tx = ((float)Hero->PositionY / 256.f) * W;
 
     // The legacy transform projects the anchor onto the screen center; shift it
     // so the anchor lands on the center of our top-right panel instead.
@@ -480,7 +473,7 @@ bool SEASON3B::CNewUIMiniMap::UpdateMouseEvent()
         return true;
     }
 
-    // Mouse wheel zooms the map through the 6 predefined m_Lenth levels.
+    // Mouse wheel zooms through the m_Lenth levels (hero-centered, +-30%).
     if (MouseWheel != 0)
     {
         const int wheel = MouseWheel;
@@ -491,9 +484,9 @@ bool SEASON3B::CNewUIMiniMap::UpdateMouseEvent()
         {
             m_MiniPos = 0;
         }
-        else if (m_MiniPos > 5)
+        else if (m_MiniPos > 4)
         {
-            m_MiniPos = 5;
+            m_MiniPos = 4;
         }
     }
 

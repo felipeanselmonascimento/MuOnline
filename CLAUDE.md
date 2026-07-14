@@ -123,8 +123,10 @@ O Tab abre um painel quadrado 340x340 no topo direito (constantes `MMP_*` em
   arquivo texto: `Data\Local\MonsterSpots_World<N>.txt` (formato: `X Y Nome` por linha,
   coordenadas de tile 0-255). Cópia versionada em `client-src/mulipex-data/`; a cópia
   ativa fica em `client-game\Data\Local\`. Sem recompilação para editar.
-- **Zoom com roda do mouse**: 6 níveis (`m_Lenth` 240–1800); nível 0 = overview do mapa
-  inteiro ancorado no centro do mapa; demais níveis centrados no herói.
+- **Zoom com roda do mouse**: 5 níveis hero-centered limitados a **±30%** da escala
+  original do cliente (`m_Lenth` 560–1040, padrão 800). O modo overview do mapa
+  inteiro (antigo nível 0 = 240, ancorado no centro do mapa) foi removido junto com
+  a faixa larga 240–1800 (jul/2026, a pedido).
 - **Auto-walk**: clique direito no mapa calcula rota real (BFS 8-direções sobre
   `TerrainWall`, sem corner-cutting) em `client-src/src/source/GameLogic/AutoWalk.cpp`,
   desenha tracejado pela rota e o herói segue por segmentos de ~9 tiles
