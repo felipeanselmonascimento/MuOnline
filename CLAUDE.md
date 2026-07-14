@@ -206,13 +206,34 @@ customização (interface, sons, mapas, modelos). NÃO são do projeto, só refe
 
 | Pasta | Conteúdo |
 |---|---|
-| `C:\Users\felip\Downloads\Mudream.online (28.05.26)\Mudream.online\Data` | 30k arquivos, 3.1 GB. **Season 6 — compatível com o cliente.** ~13k OZJ + 2.5k OZT + modelos `.bmd` em formato padrão (usáveis; ver `Monster\CustomMonsters\`, ~220 modelos custom — foi de lá que veio o Abbadon do Muggron). Set visual "Abyssal" (`Item\CustomItem\Skin\Abyssal`). O mapa **Shadow Abyss** (`World2`/`Object2`) é **montável** — só o `.att`/`.map` são cifrados (regeneráveis); o resto (obj, OZB, tiles, bmd) é padrão. Ver a seção de mapas abaixo. Os ~1.086 `.tdream/.pdream/.jdream` são a interface proprietária deles (cifrada), irrelevante já que fazemos a nossa. |
+| `C:\Users\felip\Downloads\Mudream.online (28.05.26)\Mudream.online\Data` | 30k arquivos, 3.1 GB. **Season 6 — compatível com o cliente.** ~13k OZJ + 2.5k OZT + modelos `.bmd` em formato padrão (usáveis; ver `Monster\CustomMonsters\`, ~220 modelos custom — foi de lá que veio o Abbadon do Muggron). Set visual "Abyssal" (`Item\CustomItem\Skin\Abyssal`). O mapa **Shadow Abyss** (`World2`/`Object2`) é **montável** — só o `.att`/`.map` são cifrados (regeneráveis); o resto (obj, OZB, tiles, bmd) é padrão. Ver a seção de mapas abaixo. Os ~1.086 `.tdream/.pdream/.jdream` são a interface deles (cifrada) — **a cifra é trivial: XOR de chave 3 bytes `58 B6 85` sobre TGA/JPG/PNG padrão** (ver seção "Interface do Mudream" abaixo), então a arte de UI deles é toda extraível se um dia quisermos reaproveitar algo visual. |
 | `C:\Users\felip\Downloads\MuPad 10-07-26\MuPad\Data` | 22k arquivos, 1.8 GB. `Interface\` já extraída para `C:\Users\felip\Desktop\MuPad-Interface` (748 imagens: telas de login, ícones de skill, backpanels, GFx, InGameShop, MacroUI). |
 
 Regras ao usar: **backup antes de sobrescrever**; asset com o mesmo nome do original é
 substituição direta e segura; asset novo (de season mais recente) pode exigir mudança no
 C++ e costuma crashar o cliente se o formato do `.bmd` for incompatível — o `MuError.log`
 do `client-game` diz qual arquivo falhou.
+
+### Interface do Mudream (`.tdream/.pdream/.jdream`) — cifra rachada (jul/2026)
+
+A interface do Mudream é cifra **trivial**: **XOR de chave de 3 bytes `58 B6 85`** por cima
+de um arquivo de imagem padrão. `.tdream` = TGA, `.jdream` = JPG, `.pdream` = PNG. Decripta:
+`plain[i] = cipher[i] ^ [0x58,0xB6,0x85][i%3]`. Prova: `mini_map_ui_cancel.tdream` decripta
+num TGA 144×232 32-bit válido (header `00 00 02 ...`, tamanho bate). Como a chave foi achada
+assumindo TGA (`plain[0:3]=00 00 02`), pra `.jdream`/`.pdream` confirmar a chave com a
+assinatura do formato (JPG `FF D8 FF`, PNG `89 50 4E 47`) — provavelmente a mesma chave.
+
+Uso prático: decriptar `.tdream` → salvar como `.OZT` (é só prefixar 4 bytes de header OZT,
+ex.: `00 00 02 00`, no TGA); `.jdream` → `.OZJ` (24 bytes de header). Aí o nosso cliente lê
+direto. **Então TODA a arte de UI do Mudream (~1.086 arquivos: telas de login, molduras,
+ícones, painéis) é reaproveitável.**
+
+Fronteira importante (regra geral do projeto): **asset (arte/modelo/som) é portável; sistema
+(comportamento) não** — copiar a IMAGEM de uma janela/ícone é fácil (extrair + apontar, tipo
+o banner "Shadow Abyss" e o minimapa); fazer aquilo FUNCIONAR como feature (janela nova com
+lógica) é código no nosso cliente C++, por-feature (tipo Jewel Bank e mini-mapa). A cifra
+ModulusCrypto (`tools/bmdconv.cpp`) NÃO se aplica aqui — a UI usa esse XOR de 3 bytes, bem
+mais simples.
 
 **Assets proprietários trocados NÃO são versionados** (mesma regra do `Data/`). Registrar
 aqui a origem para poder refazer após recriar o `client-game`. Trocas aplicadas:
