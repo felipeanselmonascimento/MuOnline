@@ -489,4 +489,9 @@ public enum UpdateVersion
     /// The version of the <see cref="AddMuggronBossUpdatePlugIn"/>.
     /// </summary>
     AddMuggronBoss = 96,
+
+    /// <summary>
+    /// The version of the <see cref="AddShadowAbyssMapUpdatePlugIn"/>.
+    /// </summary>
+    AddShadowAbyssMap = 97,
 }
