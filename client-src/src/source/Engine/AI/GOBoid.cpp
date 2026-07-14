@@ -20,6 +20,7 @@
 #include "World/MapInfra/MapManager.h"
 #include "Camera/CameraMove.h"
 #include "UI/NewUI/NewUISystem.h"
+#include "Engine/Object/PlayerActionState.h"
 
 int EnableEvent = 0;
 
@@ -179,7 +180,14 @@ bool MoveMount(OBJECT* o, bool bForceRender)
         case MODEL_FENRIR_BLUE:
         case MODEL_FENRIR_RED:
         case MODEL_FENRIR_GOLD:
-            // MuLipex: mounts stay visible inside safezones (original hid them here).
+            // MuLipex: mounts stay visible inside safezones (original hid them here),
+            // except while the rider holds a rest pose (sitting/leaning on a fence).
+            if (Engine::Object::IsSitOrPoseAction(o->Owner->CurrentAction) && bForceRender == FALSE)
+            {
+                o->Alpha = 0.f;
+                break;
+            }
+
             if (o->Owner->Teleport == TELEPORT_BEGIN || o->Owner->Teleport == TELEPORT)
             {
                 o->Alpha -= 0.1f;
@@ -315,7 +323,14 @@ bool MoveMount(OBJECT* o, bool bForceRender)
             }
             break;
         case MODEL_DARK_HORSE:
-            // MuLipex: mounts stay visible inside safezones (original hid them here).
+            // MuLipex: mounts stay visible inside safezones (original hid them here),
+            // except while the rider holds a rest pose (sitting/leaning on a fence).
+            if (Engine::Object::IsSitOrPoseAction(o->Owner->CurrentAction) && bForceRender == FALSE)
+            {
+                o->Alpha = 0.f;
+                break;
+            }
+
             b->BoneHead = 7;
 
             // Take riders position and angle:
@@ -483,7 +498,14 @@ bool MoveMount(OBJECT* o, bool bForceRender)
             break;
         case MODEL_PEGASUS:
         case MODEL_UNICON:
-            // MuLipex: mounts stay visible inside safezones (original hid them here).
+            // MuLipex: mounts stay visible inside safezones (original hid them here),
+            // except while the rider holds a rest pose (sitting/leaning on a fence).
+            if (Engine::Object::IsSitOrPoseAction(o->Owner->CurrentAction) && bForceRender == FALSE)
+            {
+                o->Alpha = 0.f;
+                break;
+            }
+
             if (o->Owner->Teleport == TELEPORT_BEGIN || o->Owner->Teleport == TELEPORT)
             {
                 o->Alpha -= 0.1f;
