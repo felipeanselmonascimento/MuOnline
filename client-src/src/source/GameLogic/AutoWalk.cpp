@@ -188,10 +188,20 @@ namespace AutoWalk
             g_iProgress++;
         }
 
-        // Wait until the current walk segment is done before requesting the next one.
+        // Chain the next segment shortly BEFORE the current one finishes: if the
+        // hero actually stops between segments, SetPlayerStop resets c->Run and
+        // a mount (e.g. Fenrir) drops from run back to walk at every boundary.
         if (Hero->Movement)
         {
-            return;
+            if (g_iProgress + 1 >= g_Route.size())
+            {
+                return; // already walking the final stretch
+            }
+
+            if (ChebyshevToHero(g_Route[g_iProgress]) > 2)
+            {
+                return; // current segment still has a way to go
+            }
         }
 
         if (WorldTime < s_dNextStepTime)
