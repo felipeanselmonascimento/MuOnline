@@ -222,23 +222,24 @@ aqui a origem para poder refazer após recriar o `client-game`. Trocas aplicadas
 
 ## Mapas de terceiros: o que dá e o que não dá (investigado jul/2026)
 
-Tentativa de portar o **Shadow Abyss** do Mudream — **inviável sem reverter o formato deles**.
-O motivo (medido, não suposto): os arquivos de terreno daquele mapa estão num formato de
-cliente mais novo, com header versionado — `EncTerrain2.att` começa com `ATT\x01` (131.114 B)
-e `EncTerrain2.map` com `MAP\x01`. Nosso cliente S6 espera o formato clássico: XOR
-`MapFileDecrypt` e tamanho exato 65.540 ou 131.076 B (`OpenTerrainAttribute` em
-`ZzzLodTerrain.cpp` devolve -1 fora disso). O servidor idem — embute `Resources\Terrain{N+1}.att`
-cru (65.539 B). Tentativas de quebrar a cifra deles falharam (XOR de chave repetida em vários
-comprimentos, chave `webzen#@!01...`, 3DES-ECB em vários offsets).
+Tentativa de portar o **Shadow Abyss** do Mudream — **inviável: o mapa é cifrado por eles.**
+NÃO é diferença de season (o Mudream é S6 igual ao nosso). A prova: os outros mapas deles
+(World1/3/4...) estão no formato clássico idêntico ao nosso (65.540 B, header `8be5...`) —
+**só o Shadow Abyss** está protegido, porque é o mapa-assinatura deles. Medições:
+`EncTerrain2.att` = header `ATT\x01` (42 B) + payload de 131.072 B = 256×256×2 (atributos
+16-bit); `EncTerrain2.map` = header `MAP\x01` (40 B) + 196.608 B = 256×256×3 (tiles). Os
+tamanhos batem certinho com um mapa completo, então a geometria toda está lá — mas o payload
+está **realmente criptografado** (byte mais comum ~2-3%; num `.att` normal 0x00/0x04 domina),
+com o header provavelmente carregando chave/IV. Não abre com o XOR `MapFileDecrypt`, nem cru,
+nem com `webzen#@!01...`/3DES. Reverter a cifra é um projeto à parte.
 
-Detalhe revelador: **só o Shadow Abyss** usa esse formato novo — os outros mapas do Mudream
-(World1/3/4...) estão no formato clássico (65.540 B, header `8be5...`). Ou seja, é um mapa
-custom feito com ferramentas novas, não um mapa Webzen qualquer.
+(Nosso cliente S6 só lê o formato clássico de qualquer forma: `OpenTerrainAttribute` em
+`ZzzLodTerrain.cpp` faz XOR `MapFileDecrypt` e exige tamanho 65.540/131.076 B; o servidor
+embute `Resources\Terrain{N+1}.att` cru de 65.539 B.)
 
-Conclusão prática: **modelos (`.bmd`) e texturas de terceiros são portáveis; mapas custom de
-season nova, não.** Para ter mapa novo, os caminhos são: (a) usar mapa de um cliente S6 no
-formato clássico, (b) editar/criar terreno com editor de mapas de MU que gere o formato
-clássico, ou (c) reverter o formato ATT/MAP v1 (projeto à parte).
+Conclusão prática: **modelos (`.bmd`) e texturas de terceiros são portáveis; um mapa custom
+que o dono cifrou, não.** Para ter mapa novo: (a) usar mapa de outro cliente S6 no formato
+clássico (aberto), (b) editar/criar terreno com editor de mapas de MU que gere o clássico.
 
 ## Bosses customizados (receita validada com o Muggron, jul/2026)
 
