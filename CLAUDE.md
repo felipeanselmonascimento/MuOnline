@@ -133,12 +133,13 @@ O Tab abre um painel quadrado 340x340 no topo direito (constantes `MMP_*` em
 ## Jewel Bank (feature própria, jul/2026)
 
 Banco de joias por conta (compartilhado entre personagens). Tecla **J** (ou `/jbank`,
-`/banco`) abre/fecha a janela "Jewels Bank" (190x339, centralizada, frame prata
-padrão): 10 tipos de joia com ícone 3D, quantidade e seta dourada de saque (1);
-clicar na barra abre popup com campo de quantidade + Take/Close (saque em lote,
-máx. 999, sai empilhado). Depósito é **Ctrl+botão direito** numa joia no inventário
-(deposita a pilha inteira daquele slot); não existe mais botão de depósito na janela
-(removido jul/2026, junto com a margem inferior que sobrou — ver `JB_FOOTER_HEIGHT`).
+`/banco`) abre/fecha a janela "Jewels Bank": **11 barras flutuantes empilhadas**
+(164x264, centralizada, sem painel de fundo nem moldura) — barra de título +
+10 tipos de joia com ícone 3D, quantidade e seta dourada de saque (1); fecha com
+J/ESC (não tem X). Clicar na barra abre popup com campo de quantidade (abre
+**vazio**; Take sem número não faz nada) + Take/Close (saque em lote, máx. 999,
+sai empilhado). Depósito é **Ctrl+botão direito** numa joia no inventário
+(deposita a pilha inteira daquele slot); não existe botão de depósito na janela.
 
 - As 10 joias empilham no inventário até 255 (drag uma sobre a outra), igual poção —
   `AreItemsStackable`/`RenderNumberOfItem` em `NewUIInventoryCtrl.cpp`. Servidor:
@@ -154,9 +155,12 @@ máx. 999, sai empilhado). Depósito é **Ctrl+botão direito** numa joia no inv
   chat); botões enviam subcomandos como chat público. Tecla J em `NewUIHotKey.cpp`;
   comando em `CheckCommand` (ZzzInterface.cpp). Saque chega pelo pacote de loot (0x22)
   — o "Obtained" é suprimido enquanto a janela está visível.
-- **Skin**: barras e seta dourada do MuPad em `client-game\Data\Local\JewelBank\`
-  (`jb_row/jb_arrow.OZT`, índices `BITMAP_JEWEL_BANK_BEGIN`); fontes TGA versionadas
-  em `client-src/mulipex-data/JewelBank/`. Frame = peças padrão `newui_item_back*`.
+- **Skin**: arte própria "relicário antigo" (feita em PNG → TGA 32-bit sem compressão
+  → OZT) em `client-game\Data\Local\JewelBank\` — `jb_row.OZT` (barra 164x24, também é
+  a barra de título), `jb_arrow.OZT` (seta 3 estados 20x23), `jb_btn.OZT` (botão
+  dourado 62x22, texto escuro por cima), `jb_popup.OZT` (fundo do popup 150x118) —
+  índices `BITMAP_JEWEL_BANK_BEGIN`; fontes TGA versionadas em
+  `client-src/mulipex-data/JewelBank/`. Não usa mais as peças `newui_item_back*`.
 
 Armadilhas de UI aprendidas nessa feature (valem para qualquer janela nova):
 - **Texturas são padded para potência de 2**: desenhar OZT com UV 0..1 encolhe a arte
