@@ -4362,6 +4362,7 @@ enum EMonsterModelType : int
     MONSTER_MODEL_CRYPOS = 214,
     MONSTER_MODEL_CONDRA = 215,
     MONSTER_MODEL_NACONDRA = 216,
+    MONSTER_MODEL_MUGGRON = 217,	// MuLipex: boss de Lorencia (Abbadon do Mudream, Monster218.bmd)
     MONSTER_MODEL_COUNT,            // keep last: number of monster models
 };
 
@@ -4915,7 +4916,9 @@ enum EMonsterType : int
     MONSTER_CAPTURED_STONE_STATUE_9 = 667,
     MONSTER_CAPTURED_STONE_STATUE_10 = 668,
 
-    MONSTER_END = 668
+    MONSTER_MUGGRON = 700,	// MuLipex: boss de Lorencia
+
+    MONSTER_END = 700
 };
 
 enum
@@ -5137,4 +5140,5 @@ enum
     MODEL_CRYPOS = MODEL_MONSTER01 + 214,
     MODEL_CONDRA = MODEL_MONSTER01 + 215,
     MODEL_NACONDRA = MODEL_MONSTER01 + 216,
+    MODEL_MUGGRON = MODEL_MONSTER01 + 217,	// MuLipex: boss de Lorencia
 };

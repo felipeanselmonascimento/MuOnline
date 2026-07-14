@@ -2537,6 +2537,7 @@ static const wchar_t* GetMonsterModelName(EMonsterModelType Type)
         L"MONSTER_MODEL_CRYPOS",
         L"MONSTER_MODEL_CONDRA",
         L"MONSTER_MODEL_NACONDRA",
+        L"MONSTER_MODEL_MUGGRON",
     };
     static_assert(sizeof(s_names) / sizeof(s_names[0]) == MONSTER_MODEL_COUNT,
         "GetMonsterModelName table is out of sync with EMonsterModelType");

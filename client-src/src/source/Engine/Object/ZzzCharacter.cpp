@@ -13779,6 +13779,11 @@ CHARACTER* CreateMonster(EMonsterType Type, int PositionX, int PositionY, int Ke
         c->Weapon[0].Level = 9;
         c->Object.Scale = 1.6f;
         break;
+    case MONSTER_MUGGRON:	// MuLipex: boss de Lorencia (modelo Abbadon do Mudream)
+        OpenMonsterModel(MONSTER_MODEL_MUGGRON);
+        c = CreateCharacter(Key, MODEL_MUGGRON, PositionX, PositionY);
+        c->Object.Scale = 1.6f;
+        break;
     case MONSTER_DEVIL:
         OpenMonsterModel(MONSTER_MODEL_DEVIL);
         c = CreateCharacter(Key, MODEL_DEVIL, PositionX, PositionY);

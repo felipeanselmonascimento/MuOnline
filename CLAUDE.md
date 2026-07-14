@@ -214,6 +214,47 @@ aqui a origem para poder refazer após recriar o `client-game`. Trocas aplicadas
 - Mini-mapa de Lorencia (o que abre no Tab): `client-game\Data\World1\mini_map.OZT`
   substituído pelo do MuPad (`Downloads\MuPad 10-07-26\MuPad\Data\World1\mini_map.OZT`,
   ~4 MB, mais detalhado). Refazer: copiar esse arquivo por cima.
+- Boss Muggron: `client-game\Data\Monster\Monster218.bmd` = `Abbadon.bmd` do Mudream
+  (`Downloads\Mudream.online (28.05.26)\...\Data\Monster\CustomMonsters\`), mais as 4
+  texturas dele `daimer462.ozj / daimer4621.ozt / daimer4621_R.ozj / daimer462_R.ozj`
+  copiadas pra `Data\Monster\`. Linha `700	1	"Muggron"` adicionada antes do `end` em
+  `client-game\Data\Local\Eng\NpcName_Eng.txt` (backup `.bak-muggron` ao lado).
+
+## Bosses customizados (receita validada com o Muggron, jul/2026)
+
+O Muggron (número 700) é um boss em Lorencia: 10 no mapa, cada um nasce em ponto
+aleatório **fora de safezone** (o `MonsterSpawnArea` 0..255 usa `IsValidSpawnPoint`,
+que valida walkable+não-PZ), respawna **1h após a própria morte** em novo ponto
+(`MonsterDefinition.RespawnDelay`) e dropa **sempre 1 excellent aleatório**
+(`DropItemGroup` com `Chance=1.0` + `ItemType=SpecialItemType.Excellent`, sem
+PossibleItems = item sorteado pelo level do monstro). NÃO precisa de plugin de evento —
+é só dado (definição+spawn), o respawn é o sistema padrão.
+
+Para criar outro boss (número novo `N`, livre nos dois lados — conferir NpcName e seed):
+
+1. **Servidor**: copiar `Updates/AddMuggronBossUpdatePlugIn.cs` (novo GUID + entrada no
+   `UpdateVersion`). Updates de dados NÃO aplicam no boot — aplicar pelo painel admin
+   (página Updates) ou direto no banco via SQL (modelo do Muggron: MonsterDefinition +
+   7 MonsterAttribute + DropItemGroup + MonsterDefinitionDropItemGroup + MonsterSpawnArea
+   + marcar em ConfigurationUpdate). IDs úteis: GameConfiguration
+   `00000001-0001-0000-0000-000000000000`, Lorencia `00000300-...`; AttributeDefinition
+   por `Designation` ('Level', 'Maximum Health', ...). Reiniciar o servidor depois
+   (config é cacheada em memória).
+2. **Cliente — modelo**: escolher um `.bmd` de monstro (fonte principal:
+   `Mudream...\Data\Monster\CustomMonsters\` — ~220 modelos custom: Abbadon, Cerberus,
+   DevilLord, LordOfDarkness, Reaper, série golden*, TERA_BOSS...). Copiar pra
+   `client-game\Data\Monster\Monster{M+1}.bmd` onde `M` = próximo slot livre do
+   `EMonsterModelType` (Muggron usou 217 → `Monster218.bmd`; capacidade 400). Descobrir
+   as texturas que o bmd referencia (v12 é criptografado — decriptar com o XOR de
+   `MapFileDecrypt`/`ZzzLodTerrain.h` e procurar strings `.jpg/.tga`) e copiá-las junto.
+   BMD v12/v10 o cliente lê; v14/v15 não (crasha — `MuError.log` aponta o arquivo).
+3. **Cliente — código** (3 pontos): entrada no `EMonsterModelType` + alias `MODEL_X` em
+   `_enum.h`; nome na tabela `s_names` de `GetMonsterModelName` (`ZzzOpenData.cpp`, tem
+   static_assert); `case MONSTER_X:` no switch de `CreateCharacterPointer`
+   (`ZzzCharacter.cpp`) com `OpenMonsterModel` + `CreateCharacter` + escala. Enum
+   `MONSTER_X = N` no `EMonsterType`.
+4. **Cliente — nome**: linha `N	1	"Nome"` antes do `end` em
+   `Data\Local\Eng\NpcName_Eng.txt` (arquivo texto, sem recompilar).
 
 ## Convenções
 
