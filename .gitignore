@@ -16,3 +16,12 @@ launcher/
 # Pacotes e temporários
 *.zip
 *.log
+
+# Backups de banco (pg_dump) — não versionar
+*.dump
+
+# Config/sessão local do Claude Code
+.claude/
+
+# Binários compilados das ferramentas
+tools/*.exe

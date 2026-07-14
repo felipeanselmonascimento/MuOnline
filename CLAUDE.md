@@ -99,6 +99,12 @@ O `.env` do site nunca commitar (só o `.env.example`).
   `cmd /c "call vcvarsall.bat x86 && cmake --preset windows-x86 && cmake --build --preset windows-x86-release"`.
   Exige .NET 10 runtime **x86** instalado (o gerador ResxGen roda em 32-bit; sem ele a build
   falha com app-launch-failed). Saída: `client-src\out\build\windows-x86\src\Release\Main.exe`.
+  **Validado localmente (jul/2026):** BuildTools 2022 em
+  `C:\Program Files (x86)\Microsoft Visual Studio\2022\BuildTools` (vcvarsall + cmake embutido),
+  .NET 10 x86 (10.0.9) presente, build **incremental** (só o `.cpp` alterado + link) leva ~1 min.
+  Deploy: copiar o `Main.exe` gerado por cima de `client-game\Main.exe` (fechar o jogo antes —
+  senão "Device or resource busy"; backup automático recomendado). O `Main.exe` do CI e o build
+  local batem em tamanho, então são a mesma base — trocar é seguro.
 
 ## Checklist antes de ir para produção (pendente)
 
@@ -200,7 +206,7 @@ customização (interface, sons, mapas, modelos). NÃO são do projeto, só refe
 
 | Pasta | Conteúdo |
 |---|---|
-| `C:\Users\felip\Downloads\Mudream.online (28.05.26)\Mudream.online\Data` | 30k arquivos, 3.1 GB. **Season 6 — compatível com o cliente.** ~13k OZJ + 2.5k OZT + modelos `.bmd` em formato padrão (usáveis; ver `Monster\CustomMonsters\`, ~220 modelos custom — foi de lá que veio o Abbadon do Muggron). Set visual "Abyssal" (`Item\CustomItem\Skin\Abyssal`). ⚠️ O mapa **Shadow Abyss** (`World2`/`Object2`) **NÃO é utilizável** — ver a seção de mapas abaixo. Os ~1.086 `.tdream/.pdream/.jdream` são a interface proprietária deles (cifrada), irrelevante já que fazemos a nossa. |
+| `C:\Users\felip\Downloads\Mudream.online (28.05.26)\Mudream.online\Data` | 30k arquivos, 3.1 GB. **Season 6 — compatível com o cliente.** ~13k OZJ + 2.5k OZT + modelos `.bmd` em formato padrão (usáveis; ver `Monster\CustomMonsters\`, ~220 modelos custom — foi de lá que veio o Abbadon do Muggron). Set visual "Abyssal" (`Item\CustomItem\Skin\Abyssal`). O mapa **Shadow Abyss** (`World2`/`Object2`) é **montável** — só o `.att`/`.map` são cifrados (regeneráveis); o resto (obj, OZB, tiles, bmd) é padrão. Ver a seção de mapas abaixo. Os ~1.086 `.tdream/.pdream/.jdream` são a interface proprietária deles (cifrada), irrelevante já que fazemos a nossa. |
 | `C:\Users\felip\Downloads\MuPad 10-07-26\MuPad\Data` | 22k arquivos, 1.8 GB. `Interface\` já extraída para `C:\Users\felip\Desktop\MuPad-Interface` (748 imagens: telas de login, ícones de skill, backpanels, GFx, InGameShop, MacroUI). |
 
 Regras ao usar: **backup antes de sobrescrever**; asset com o mesmo nome do original é
@@ -237,9 +243,131 @@ nem com `webzen#@!01...`/3DES. Reverter a cifra é um projeto à parte.
 `ZzzLodTerrain.cpp` faz XOR `MapFileDecrypt` e exige tamanho 65.540/131.076 B; o servidor
 embute `Resources\Terrain{N+1}.att` cru de 65.539 B.)
 
-Conclusão prática: **modelos (`.bmd`) e texturas de terceiros são portáveis; um mapa custom
-que o dono cifrou, não.** Para ter mapa novo: (a) usar mapa de outro cliente S6 no formato
-clássico (aberto), (b) editar/criar terreno com editor de mapas de MU que gere o clássico.
+**Revisão (jul/2026) — o mapa É montável, só os 2 arquivos cifrados que se regeneram.**
+Reanálise mais rigorosa: dos 9 tipos de arquivo do World2, **só `.att` e `.map` têm a cifra
+própria** (header `ATT\x01`/`MAP\x01` + 40-42 B, entropia ~7,0). Todo o resto é formato
+clássico aberto e usável direto: **`EncTerrain2.obj` decripta 100%** com o `MapFileDecrypt`
+clássico (8.494 objetos, posições/ângulos sãos), e `TerrainHeight.OZB`, `TerrainLight.OZB`,
+tiles e `Object2\*.bmd` são padrão. Prova de que só os dois estão protegidos de verdade: a
+saída do cifrador clássico tem entropia **7,997** (o World1 e o `.obj` do World2 decriptam
+limpos); o payload do `.att`/`.map` do World2 resiste a **todo** seed (0-255), offset (0-79)
+e fase de chave, e a análise por-posição descarta substituição simples — é cifra real com
+chave por-arquivo (não quebrável sem o binário deles).
+
+Mas **não precisa quebrar**: os únicos dois arquivos travados são justamente colisão (`.att`)
+e índice de textura do chão (`.map`), que dá pra **gerar do zero** no formato clássico —
+tenho o relevo (OZB) e todos os 8.494 objetos como base. Receita e ferramentas validadas:
+- `MapFileEncrypt`/`Decrypt` (XOR encadeado de 16 B, `ZzzLodTerrain.h`) + `BuxConvert`
+  (XOR `FC CF AB`, só no `.att`) portados pra Python; round-trip confere byte-a-byte e
+  decripta o World1 real recuperando o tile-sentinela (`[123*256+135]==5`).
+- **Armadilha crítica**: o cliente exige `iMapWorld == iResult` (MapManager.cpp:1231/1294) —
+  o byte de número-de-mapa **embutido** no `.att`/`.map` tem que ser igual ao número da
+  pasta (`WorldActive+1`), senão "file corrupted" e fecha. Ex.: servidor map 95 → pasta
+  `World96` → byte embutido **96**.
+- Carregamento de terreno é **genérico** (`World%d`/`EncTerrain%d`, `Object%d\Object01.bmd`
+  com zero à esquerda p/ <10) — nenhum código C++ por-mapa é preciso pra carregar. O enum
+  `ENUM_WORLD` vai até 81, mas `m_mapImgPath` é `std::map` (chave nova é segura).
+
+**Montado em jul/2026** — mapa nº **95** ("Shadow Abyss"), pasta cliente **World96**
+(regra `WorldActive+1`). Client-side (`client-game\`, não versionado, verificado relendo
+os arquivos colocados): `Data\World96\` (terreno + `.att`/`.map` gerados + `.obj` do Mudream
+renomeado) e `Data\Object96\` (99 modelos/texturas do Object2). `.att` = tudo caminhável +
+safezone central; `.map` = TileGrass01 (índice 0) em tudo. Refazer após recriar `client-game`:
+`python tools\genmap.py 96` + copiar World2/Object2 do Mudream (ver `tools/assemble` no
+scratchpad, ou copiar à mão pulando os `EncTerrain2.att/.map` cifrados).
+
+**Fix da iluminação (chão branco → texturado):** o Mudream entrega `TerrainLight.OZB`
+(BMP), mas nosso cliente carrega a luz via `OpenJpegBuffer` = **OZJ** (World1 usa
+`TerrainLight.OZJ`). Sem OZJ a luz não carrega e o chão fica branco. Converter:
+extrair o BMP (pular 4 B do OZB) → JPEG (System.Drawing no PowerShell) → prefixar
+24 B de header OZJ (copiado de um OZJ que funciona) → salvar `World96\TerrainLight.OZJ`.
+(TerrainHeight continua OZB, que o cliente lê; só a **luz** é OZJ.)
+
+**Colisão e texturas REAIS — `.att`/`.map` também eram ModulusCrypto (jul/2026):** a cifra
+própria do Mudream no `EncTerrain2.att`/`.map` (que antes eu não abria) é a **mesma
+ModulusCrypto** do BMD v14 — só com um header `ATT\x01`/`MAP\x01` (4 B) na frente. Depois
+dos 4 B, o payload é `[algo_2][algo_1][key_2][data]` (confirma: bytes `06 04` no att, `04 03`
+no map = algos <8). Decriptar: `bmdconv.exe modulus <arquivo> <saida> 4`. O `.map` sai
+plaintext (v0, map121, 8 índices de textura reais); o `.att` sai 16-bit e ainda precisa de
+**BuxConvert** (XOR `FC CF AB`) → header `00 79 FF FF`, 45% paredes reais. Reempacotado no
+formato clássico do nosso cliente (com o byte de mapa trocado pra 96): World96 agora tem a
+**colisão e as texturas de chão reais** do Shadow Abyss, não mais as geradas. O `.att` cru do
+servidor (`Resources\Terrain96.att` + coluna `TerrainData` no banco) e o spawn gate (safezone
+real ~124,120) também foram regenerados da colisão real. **Isto supera a nota antiga de que a
+cifra do mapa era "não quebrável" — era ModulusCrypto o tempo todo.**
+
+**Fix das estruturas — cifra BMD v14 rachada (jul/2026):** os 68 objetos do Object2 são
+**BMD v14** e nosso cliente só lê v10/v12 (ZzzBMD.cpp: v14=0x0E é "not yet supported").
+v14 NÃO é formato diferente, é a mesma estrutura com a cifra **ModulusCrypto** (chave
+`webzen#@!01webzen#@!01webzen#@!0`). Descoberto via MuClientTools (`_src_/Core/MuCrypto.cpp`):
+o payload após `BMD 0x0E <int32 size>` é `[algo_2][algo_1][key_2 32B][data]`; algo_1/2 (0-7)
+escolhem 1 de 8 cifras de bloco do Crypto++ (TEA/3Way/CAST128/RC5/RC6/MARS/IDEA/GOST) — os
+68 arquivos usam **todas as 8** (random por arquivo). `ModulusDecrypt`: decripta com algo_1
+os blocos das bordas/meio (revela key_2), depois com algo_2 o bloco de dados; miolo em
+`tools/bmdconv.cpp`. Conversor **v14→v12**: `ModulusDecrypt` → `MapFileEncrypt` (XOR do v12)
+→ regravar `BMD 0x0C ...`. Assim o cliente lê sem recompilar. Build/uso:
+`pacman -S mingw-w64-x86_64-crypto++` (MSYS2) e
+`g++ -O2 -std=c++17 tools\bmdconv.cpp -o bmdconv.exe -lcryptopp`, depois
+`bmdconv.exe <Object2_do_Mudream> <Object96>`. Validado: 68/68 convertem e reabrem como v12
+com Name `.smd` e mesh/bone sãos; as texturas que os modelos pedem (`deep_wall*`, `cobweb`,
+`BosBB`, `squid*`...) já vêm no Object2 como OZJ/OZT. **Isto substitui a nota antiga
+"v14/v15 não (crasha)" — v14 agora é conversível.**
+- **Texturas compartilhadas faltando:** vários modelos pedem texturas que o Mudream guarda
+  em OUTRAS pastas (Object3/8/139/...) e NÃO copiou pra Object2 — ex.: `bons.jpg`, `g01.jpg`.
+  Sem elas o cliente dá popup **`LoadBitmap Failed: Data\Object96\<tex>`** (bCheck=true em
+  `OpenTexture`), que fecha o jogo se clicar Não. Ferramenta `tools/fixtex.py`: extrai os
+  nomes de textura de todos os `.bmd` convertidos, e pra cada uma ausente no Object96 procura
+  na árvore inteira do Mudream (`os.walk`) e copia. Rodar até dar "nenhuma". (O popup NÃO vai
+  pro `MuError.log` — só `MessageBox` —, então tem que caçar pelo nome, não pelo log.)
+  `tools/parsetex.py` faz o parse exato do campo `FileName[32]` no fim de cada malha do BMD
+  (offsets on-disk x86: Vertex 16 B, Normal 20 B, TexCoord 8 B, Triangle_t2 64 B); ~8/68
+  modelos desalinham (structs variantes) e caem no fallback de string-scan do `fixtex`.
+- **Folhas:** nosso cliente pede `leaf01/leaf02` no World96 (efeito de folhas caindo) que o
+  Shadow Abyss do Mudream não tinha — copiar de `World1\` (só "file not found" no log, não é
+  fatal; sem elas não cai, só não renderiza folha).
+- **Popup `LoadBitmap Failed: Data\` (caminho vazio) — fix no código:** a tela de nome-do-mapa
+  (`CUIMapName`, o banner que aparece ao entrar) faz `LoadBitmap(m_mapImgPath[WorldActive])`;
+  `m_mapImgPath` é um `std::map` só com os mapas conhecidos (hardcoded em `SetImagePath`), então
+  pra World96 o `operator[]` devolve **string vazia** → `LoadBitmap("")` = `"Data\"` → popup
+  (não-fatal, mas fecha se clicar Não). Fix em `UIMapName.cpp` (~L156): só chamar `LoadBitmap`
+  se `szImgPath[0] != '\0'`. **Exige recompilar o cliente** (não tem fix por dado — o caminho é
+  vazio). Vale pra qualquer mapa custom sem entrada no `m_mapImgPath`.
+  **Banner de nome próprio (jul/2026):** adicionada entrada `m_mapImgPath[95] = "...shadowabyss.tga"`
+  em `InitImgPathMap` + arte `shadowabyss.OZT` (166×90, TGA 32-bit, dourado, gerada com
+  System.Drawing) em `Data\Local\{Eng,Por,Spn}\ImgsMapName\`. Agora o Shadow Abyss mostra o
+  banner "Shadow Abyss" ao entrar, igual aos mapas oficiais. (O código pede `.tga`, o cliente
+  resolve pra `.OZT`.) Refazer a arte: `tools/` (script no scratchpad).
+- **Baú do Vault (armazém pessoal):** é o NPC **240 "Baz The Vault Keeper"** (`NpcWindow.VaultStorage`),
+  o mesmo das cidades. Adicionado spawn em 123,122 (safezone) no mapa 95 — `MonsterSpawnArea`
+  no banco + `CreateNpcSpawns` no `ShadowAbyss.cs`. NÃO precisa mexer no cliente (ele já
+  renderiza o NPC 240). Só reiniciar o servidor. Clicar abre o Vault da conta.
+- **Minimapa (Tab):** nosso sistema usa `World<N>\mini_map.OZT` (igual à troca do Lorencia).
+  O Mudream guarda os minimapas como PNG em `Interface\NaviMap\Navimap<N>.png` (Navimap02 =
+  World2 = Shadow Abyss). Converter PNG→`mini_map.OZT` (TGA 32-bit + header OZT `00 00 02 00`,
+  System.Drawing não exporta TGA então montar na mão, linhas bottom-up). Fica **desalinhado**
+  (a arte do Mudream não casa com nossa rotação de 45°) — ajuste de orientação pendente.
+
+Server-side (versionado, compila com 0 erros):
+- `Resources\Terrain96.att` — `.att` **cru do servidor** (formato ≠ cliente: 3 B header
+  `00 FF FF` + 65536 B; 0=caminhável, 1=safezone, resto=bloqueado), embutido no `.csproj`
+  (`<None Remove>` + `<EmbeddedResource Include>`). Servidor procura `Terrain{Number+1}` =
+  Terrain96 para o map 95 (`TerrainUpdateHelper`).
+- `VersionSeasonSix\Maps\ShadowAbyss.cs` (Number=95) — cria spawn gate na safezone central
+  (125..131) e uma entrada de warp (índice 49) no `AdditionalInitialization`. Registrado em
+  `GameMapsInitializer` (para inits novos).
+- `Updates\AddShadowAbyssMapUpdatePlugIn.cs` (`UpdateVersion.AddShadowAbyssMap = 97`) —
+  aplica no banco existente instanciando o `ShadowAbyss` e chamando `Initialize()`+`SetSafezoneMap()`.
+
+**Para jogar (aplicar + testar):** (1) reiniciar o servidor com o binário recompilado;
+(2) aplicar o update **"Add Shadow Abyss custom map"** pelo painel admin (localhost:5000,
+página Updates) — updates de dados não rodam no boot; (3) entrar no jogo e teleportar com
+**`/move 95`** (ou `/move "Shadow Abyss"`), ou usar a lista de Move/warp. O chão fica grama
+uniforme e sem monstros (primeira versão); paredes reais e blend de texturas exigiriam o
+`.att`/`.map` originais (cifrados) ou edição manual.
+
+Conclusão prática revisada: **modelos, texturas E o layout de objetos de terceiros são
+portáveis; a colisão e o tile-map cifrados NÃO se copiam, mas se regeneram** — um mapa custom
+cifrado pelo dono vira jogável sem reverter a cifra, só recriando esses dois arquivos.
 
 ## Bosses customizados (receita validada com o Muggron, jul/2026)
 
