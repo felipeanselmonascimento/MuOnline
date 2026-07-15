@@ -53,14 +53,20 @@ internal class Noria : BaseMapInitializer
     /// <inheritdoc/>
     protected override IEnumerable<MonsterSpawnArea> CreateMonsterSpawns()
     {
-        yield return this.CreateMonsterSpawn(21, this.NpcDictionary[26], 128, 251, 0, 128, 155);
-        yield return this.CreateMonsterSpawn(22, this.NpcDictionary[27], 128, 251, 0, 128, 125);
-        yield return this.CreateMonsterSpawn(23, this.NpcDictionary[28], 0, 128, 0, 128, 125);
-        yield return this.CreateMonsterSpawn(24, this.NpcDictionary[29], 0, 128, 0, 128, 125);
-        yield return this.CreateMonsterSpawn(25, this.NpcDictionary[30], 0, 251, 128, 245, 125);
-        yield return this.CreateMonsterSpawn(26, this.NpcDictionary[31], 0, 251, 128, 245, 125);
-        yield return this.CreateMonsterSpawn(27, this.NpcDictionary[32], 128, 251, 128, 245, 100);
-        yield return this.CreateMonsterSpawn(28, this.NpcDictionary[33], 0, 128, 128, 245, 125);
+        // MuLipex: os spawns originais de area grande (antigos numeros 21-28) foram
+        // removidos — em Noria so nascem os 10 grupos das bolinhas do mini-mapa,
+        // cada um com 6 monstros num raio de 5 tiles; centros validados contra o
+        // Terrain4.att. Bolinhas em client-src/mulipex-data/MonsterSpots_World4.txt.
+        yield return this.CreateMonsterSpawn(30, this.NpcDictionary[26], 145, 155, 035, 045, 6); // Goblin
+        yield return this.CreateMonsterSpawn(31, this.NpcDictionary[26], 205, 215, 045, 055, 6); // Goblin
+        yield return this.CreateMonsterSpawn(32, this.NpcDictionary[27], 222, 232, 098, 108, 6); // Chain Scorpion
+        yield return this.CreateMonsterSpawn(33, this.NpcDictionary[28], 055, 065, 055, 065, 6); // Beetle Monster
+        yield return this.CreateMonsterSpawn(34, this.NpcDictionary[29], 095, 105, 085, 095, 6); // Hunter
+        yield return this.CreateMonsterSpawn(35, this.NpcDictionary[30], 145, 155, 195, 205, 6); // Forest Monster
+        yield return this.CreateMonsterSpawn(36, this.NpcDictionary[31], 195, 205, 155, 165, 6); // Agon
+        yield return this.CreateMonsterSpawn(37, this.NpcDictionary[32], 215, 225, 215, 225, 6); // Stone Golem
+        yield return this.CreateMonsterSpawn(38, this.NpcDictionary[33], 055, 065, 155, 165, 6); // Elite Goblin
+        yield return this.CreateMonsterSpawn(39, this.NpcDictionary[33], 085, 095, 205, 215, 6); // Elite Goblin
     }
 
     /// <inheritdoc/>
@@ -76,7 +82,7 @@ internal class Noria : BaseMapInitializer
             monster.ViewRange = 4;
             monster.MoveDelay = new TimeSpan(400 * TimeSpan.TicksPerMillisecond);
             monster.AttackDelay = new TimeSpan(1800 * TimeSpan.TicksPerMillisecond);
-            monster.RespawnDelay = new TimeSpan(10 * TimeSpan.TicksPerSecond);
+            monster.RespawnDelay = new TimeSpan(5 * TimeSpan.TicksPerSecond);
             monster.Attribute = 2;
             monster.NumberOfMaximumItemDrops = 1;
             var attributes = new Dictionary<AttributeDefinition, float>
@@ -108,7 +114,7 @@ internal class Noria : BaseMapInitializer
             monster.ViewRange = 4;
             monster.MoveDelay = new TimeSpan(400 * TimeSpan.TicksPerMillisecond);
             monster.AttackDelay = new TimeSpan(1800 * TimeSpan.TicksPerMillisecond);
-            monster.RespawnDelay = new TimeSpan(10 * TimeSpan.TicksPerSecond);
+            monster.RespawnDelay = new TimeSpan(5 * TimeSpan.TicksPerSecond);
             monster.Attribute = 2;
             monster.NumberOfMaximumItemDrops = 1;
             var attributes = new Dictionary<AttributeDefinition, float>
@@ -136,7 +142,7 @@ internal class Noria : BaseMapInitializer
             monster.ViewRange = 5;
             monster.MoveDelay = new TimeSpan(400 * TimeSpan.TicksPerMillisecond);
             monster.AttackDelay = new TimeSpan(1600 * TimeSpan.TicksPerMillisecond);
-            monster.RespawnDelay = new TimeSpan(10 * TimeSpan.TicksPerSecond);
+            monster.RespawnDelay = new TimeSpan(5 * TimeSpan.TicksPerSecond);
             monster.Attribute = 2;
             monster.NumberOfMaximumItemDrops = 1;
             var attributes = new Dictionary<AttributeDefinition, float>
@@ -163,7 +169,7 @@ internal class Noria : BaseMapInitializer
             monster.ViewRange = 4;
             monster.MoveDelay = new TimeSpan(400 * TimeSpan.TicksPerMillisecond);
             monster.AttackDelay = new TimeSpan(1600 * TimeSpan.TicksPerMillisecond);
-            monster.RespawnDelay = new TimeSpan(10 * TimeSpan.TicksPerSecond);
+            monster.RespawnDelay = new TimeSpan(5 * TimeSpan.TicksPerSecond);
             monster.Attribute = 2;
             monster.NumberOfMaximumItemDrops = 1;
             var attributes = new Dictionary<AttributeDefinition, float>
@@ -191,7 +197,7 @@ internal class Noria : BaseMapInitializer
             monster.ViewRange = 4;
             monster.MoveDelay = new TimeSpan(400 * TimeSpan.TicksPerMillisecond);
             monster.AttackDelay = new TimeSpan(1600 * TimeSpan.TicksPerMillisecond);
-            monster.RespawnDelay = new TimeSpan(10 * TimeSpan.TicksPerSecond);
+            monster.RespawnDelay = new TimeSpan(5 * TimeSpan.TicksPerSecond);
             monster.Attribute = 2;
             monster.NumberOfMaximumItemDrops = 1;
             var attributes = new Dictionary<AttributeDefinition, float>
@@ -219,7 +225,7 @@ internal class Noria : BaseMapInitializer
             monster.ViewRange = 4;
             monster.MoveDelay = new TimeSpan(400 * TimeSpan.TicksPerMillisecond);
             monster.AttackDelay = new TimeSpan(1400 * TimeSpan.TicksPerMillisecond);
-            monster.RespawnDelay = new TimeSpan(10 * TimeSpan.TicksPerSecond);
+            monster.RespawnDelay = new TimeSpan(5 * TimeSpan.TicksPerSecond);
             monster.Attribute = 2;
             monster.NumberOfMaximumItemDrops = 1;
             var attributes = new Dictionary<AttributeDefinition, float>
@@ -247,7 +253,7 @@ internal class Noria : BaseMapInitializer
             monster.ViewRange = 3;
             monster.MoveDelay = new TimeSpan(400 * TimeSpan.TicksPerMillisecond);
             monster.AttackDelay = new TimeSpan(2200 * TimeSpan.TicksPerMillisecond);
-            monster.RespawnDelay = new TimeSpan(10 * TimeSpan.TicksPerSecond);
+            monster.RespawnDelay = new TimeSpan(5 * TimeSpan.TicksPerSecond);
             monster.Attribute = 2;
             monster.NumberOfMaximumItemDrops = 1;
             var attributes = new Dictionary<AttributeDefinition, float>
@@ -274,7 +280,7 @@ internal class Noria : BaseMapInitializer
             monster.ViewRange = 5;
             monster.MoveDelay = new TimeSpan(400 * TimeSpan.TicksPerMillisecond);
             monster.AttackDelay = new TimeSpan(1600 * TimeSpan.TicksPerMillisecond);
-            monster.RespawnDelay = new TimeSpan(10 * TimeSpan.TicksPerSecond);
+            monster.RespawnDelay = new TimeSpan(5 * TimeSpan.TicksPerSecond);
             monster.Attribute = 2;
             monster.NumberOfMaximumItemDrops = 1;
             var attributes = new Dictionary<AttributeDefinition, float>

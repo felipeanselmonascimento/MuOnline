@@ -62,17 +62,10 @@ internal class Lorencia : BaseMapInitializer
     /// <inheritdoc />
     protected override IEnumerable<MonsterSpawnArea> CreateMonsterSpawns()
     {
-        yield return this.CreateMonsterSpawn(120, this.NpcDictionary[000], 135, 240, 020, 088, 45);
-        yield return this.CreateMonsterSpawn(121, this.NpcDictionary[003], 180, 226, 090, 244, 45);
-        yield return this.CreateMonsterSpawn(122, this.NpcDictionary[002], 180, 226, 090, 244, 40);
-        yield return this.CreateMonsterSpawn(123, this.NpcDictionary[002], 135, 240, 020, 088, 20);
-        yield return this.CreateMonsterSpawn(124, this.NpcDictionary[006], 095, 175, 168, 244, 20);
-        yield return this.CreateMonsterSpawn(125, this.NpcDictionary[014], 095, 175, 168, 244, 15);
-        yield return this.CreateMonsterSpawn(126, this.NpcDictionary[001], 008, 094, 011, 244, 45);
-        yield return this.CreateMonsterSpawn(127, this.NpcDictionary[004], 008, 094, 011, 244, 45);
-        yield return this.CreateMonsterSpawn(128, this.NpcDictionary[007], 008, 060, 011, 080, 15);
-
-        // MuLipex: grupos fixos de 6 monstros num raio de 5 tiles em volta de cada
+        // MuLipex: os spawns originais de area grande (45 Bull Fighters etc., antigos
+        // numeros 120-128) foram removidos — em Lorencia so nascem os grupos das
+        // bolinhas do mini-mapa abaixo (e o boss Muggron, criado por update plugin).
+        // Grupos fixos de 6 monstros num raio de 5 tiles em volta de cada
         // ponto marcado no mini-mapa (client-src/mulipex-data/MonsterSpots_World1.txt).
         yield return this.CreateMonsterSpawn(130, this.NpcDictionary[000], 182, 192, 049, 059, 6); // Bull Fighter
         yield return this.CreateMonsterSpawn(131, this.NpcDictionary[003], 198, 208, 162, 172, 6); // Spider

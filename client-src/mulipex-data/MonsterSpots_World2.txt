@@ -1,0 +1,58 @@
+﻿44 162 Ghost
+246 220 Ghost
+148 149 Ghost
+168 220 Ghost
+209 175 Ghost
+111 188 Ghost
+98 145 Ghost
+46 205 Larva
+73 241 Larva
+130 244 Larva
+78 189 Larva
+194 222 Larva
+49 246 Larva
+7 219 Skeleton
+100 220 Skeleton
+156 247 Skeleton
+94 242 Skeleton
+29 246 Skeleton
+85 208 Skeleton
+13 235 Cyclops
+247 168 Cyclops
+176 188 Cyclops
+185 161 Cyclops
+156 171 Cyclops
+168 150 Cyclops
+69 88 Hell Hound
+138 86 Hell Hound
+163 114 Hell Hound
+123 120 Hell Hound
+71 53 Hell Hound
+116 47 Poison Bull Fighter
+205 24 Poison Bull Fighter
+158 17 Poison Bull Fighter
+187 15 Poison Bull Fighter
+118 11 Thunder Lich
+233 66 Thunder Lich
+243 16 Thunder Lich
+221 14 Thunder Lich
+104 65 Hell Spider
+196 100 Hell Spider
+112 93 Hell Spider
+247 87 Hell Spider
+68 110 Skeleton Archer
+183 123 Skeleton Archer
+68 125 Skeleton Archer
+80 97 Skeleton Archer
+86 105 Chief Skeleton Warrior
+90 6 Chief Skeleton Warrior
+137 33 Chief Skeleton Warrior
+159 41 Chief Skeleton Warrior
+14 107 Dark Knight
+29 66 Dark Knight
+41 88 Dark Knight
+19 120 Dark Knight
+39 77 Dark Knight
+7 56 Gorgon
+43 111 Gorgon
+8 123 Gorgon

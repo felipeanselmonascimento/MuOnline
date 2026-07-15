@@ -63,14 +63,29 @@ internal class Elvenland : BaseMapInitializer
     /// <inheritdoc/>
     protected override IEnumerable<MonsterSpawnArea> CreateMonsterSpawns()
     {
-        yield return this.CreateMonsterSpawn(21, this.NpcDictionary[418], 0, 128, 128, 245, 80); // Strange Rabbit
-        yield return this.CreateMonsterSpawn(22, this.NpcDictionary[419], 0, 251, 128, 245, 45); // Polluted Butterfly
-        yield return this.CreateMonsterSpawn(23, this.NpcDictionary[420], 0, 128, 0, 128, 45); // Hideous Rabbit
-        yield return this.CreateMonsterSpawn(24, this.NpcDictionary[421], 0, 128, 0, 128, 30); // Werewolf
-        yield return this.CreateMonsterSpawn(25, this.NpcDictionary[422], 128, 251, 0, 128, 30); // Cursed Lich
-        yield return this.CreateMonsterSpawn(26, this.NpcDictionary[423], 128, 251, 0, 128, 20); // Totem Golem
-        yield return this.CreateMonsterSpawn(27, this.NpcDictionary[424], 128, 251, 0, 128, 20); // Grizzly
-        yield return this.CreateMonsterSpawn(28, this.NpcDictionary[425], 128, 251, 0, 128, 20); // Captain Grizzly
+        // MuLipex: os spawns originais de area grande (antigos numeros 21-28) foram
+        // removidos — em Elbeland so nascem os 18 grupos das bolinhas do mini-mapa,
+        // 6 por regiao (Elbeland 1 = sul, 2 = noroeste, 3 = nordeste), cada um com
+        // 6 monstros num raio de 5 tiles; centros validados contra o Terrain52.att.
+        // Bolinhas em client-src/mulipex-data/MonsterSpots_World52.txt.
+        yield return this.CreateMonsterSpawn(30, this.NpcDictionary[418], 105, 115, 152, 162, 6); // Strange Rabbit (Elbeland 1)
+        yield return this.CreateMonsterSpawn(31, this.NpcDictionary[418], 049, 059, 151, 161, 6); // Strange Rabbit
+        yield return this.CreateMonsterSpawn(32, this.NpcDictionary[418], 105, 115, 195, 205, 6); // Strange Rabbit
+        yield return this.CreateMonsterSpawn(33, this.NpcDictionary[419], 145, 155, 151, 161, 6); // Polluted Butterfly
+        yield return this.CreateMonsterSpawn(34, this.NpcDictionary[419], 172, 182, 179, 189, 6); // Polluted Butterfly
+        yield return this.CreateMonsterSpawn(35, this.NpcDictionary[419], 212, 222, 140, 150, 6); // Polluted Butterfly
+        yield return this.CreateMonsterSpawn(36, this.NpcDictionary[420], 049, 059, 063, 073, 6); // Hideous Rabbit (Elbeland 2)
+        yield return this.CreateMonsterSpawn(37, this.NpcDictionary[420], 075, 085, 035, 045, 6); // Hideous Rabbit
+        yield return this.CreateMonsterSpawn(38, this.NpcDictionary[420], 067, 077, 079, 089, 6); // Hideous Rabbit
+        yield return this.CreateMonsterSpawn(39, this.NpcDictionary[421], 110, 120, 082, 092, 6); // Werewolf
+        yield return this.CreateMonsterSpawn(40, this.NpcDictionary[421], 057, 067, 056, 066, 6); // Werewolf
+        yield return this.CreateMonsterSpawn(41, this.NpcDictionary[421], 088, 098, 102, 112, 6); // Werewolf
+        yield return this.CreateMonsterSpawn(42, this.NpcDictionary[422], 148, 158, 049, 059, 6); // Cursed Lich (Elbeland 3)
+        yield return this.CreateMonsterSpawn(43, this.NpcDictionary[422], 185, 195, 084, 094, 6); // Cursed Lich
+        yield return this.CreateMonsterSpawn(44, this.NpcDictionary[423], 165, 175, 018, 028, 6); // Totem Golem
+        yield return this.CreateMonsterSpawn(45, this.NpcDictionary[423], 219, 229, 049, 059, 6); // Totem Golem
+        yield return this.CreateMonsterSpawn(46, this.NpcDictionary[424], 165, 175, 084, 094, 6); // Grizzly
+        yield return this.CreateMonsterSpawn(47, this.NpcDictionary[425], 216, 226, 108, 118, 6); // Captain Grizzly
     }
 
     /// <inheritdoc/>
@@ -86,7 +101,7 @@ internal class Elvenland : BaseMapInitializer
             monster.ViewRange = 5;
             monster.MoveDelay = new TimeSpan(400 * TimeSpan.TicksPerMillisecond);
             monster.AttackDelay = new TimeSpan(1500 * TimeSpan.TicksPerMillisecond);
-            monster.RespawnDelay = new TimeSpan(10 * TimeSpan.TicksPerSecond);
+            monster.RespawnDelay = new TimeSpan(5 * TimeSpan.TicksPerSecond);
             monster.Attribute = 2;
             monster.NumberOfMaximumItemDrops = 1;
             var attributes = new Dictionary<AttributeDefinition, float>
@@ -114,7 +129,7 @@ internal class Elvenland : BaseMapInitializer
             monster.ViewRange = 5;
             monster.MoveDelay = new TimeSpan(400 * TimeSpan.TicksPerMillisecond);
             monster.AttackDelay = new TimeSpan(1500 * TimeSpan.TicksPerMillisecond);
-            monster.RespawnDelay = new TimeSpan(10 * TimeSpan.TicksPerSecond);
+            monster.RespawnDelay = new TimeSpan(5 * TimeSpan.TicksPerSecond);
             monster.Attribute = 2;
             monster.NumberOfMaximumItemDrops = 1;
             var attributes = new Dictionary<AttributeDefinition, float>
@@ -142,7 +157,7 @@ internal class Elvenland : BaseMapInitializer
             monster.ViewRange = 5;
             monster.MoveDelay = new TimeSpan(400 * TimeSpan.TicksPerMillisecond);
             monster.AttackDelay = new TimeSpan(1500 * TimeSpan.TicksPerMillisecond);
-            monster.RespawnDelay = new TimeSpan(10 * TimeSpan.TicksPerSecond);
+            monster.RespawnDelay = new TimeSpan(5 * TimeSpan.TicksPerSecond);
             monster.Attribute = 2;
             monster.NumberOfMaximumItemDrops = 1;
             var attributes = new Dictionary<AttributeDefinition, float>
@@ -170,7 +185,7 @@ internal class Elvenland : BaseMapInitializer
             monster.ViewRange = 5;
             monster.MoveDelay = new TimeSpan(400 * TimeSpan.TicksPerMillisecond);
             monster.AttackDelay = new TimeSpan(1500 * TimeSpan.TicksPerMillisecond);
-            monster.RespawnDelay = new TimeSpan(10 * TimeSpan.TicksPerSecond);
+            monster.RespawnDelay = new TimeSpan(5 * TimeSpan.TicksPerSecond);
             monster.Attribute = 2;
             monster.NumberOfMaximumItemDrops = 1;
             var attributes = new Dictionary<AttributeDefinition, float>
@@ -198,7 +213,7 @@ internal class Elvenland : BaseMapInitializer
             monster.ViewRange = 5;
             monster.MoveDelay = new TimeSpan(400 * TimeSpan.TicksPerMillisecond);
             monster.AttackDelay = new TimeSpan(1500 * TimeSpan.TicksPerMillisecond);
-            monster.RespawnDelay = new TimeSpan(10 * TimeSpan.TicksPerSecond);
+            monster.RespawnDelay = new TimeSpan(5 * TimeSpan.TicksPerSecond);
             monster.Attribute = 2;
             monster.NumberOfMaximumItemDrops = 1;
             monster.AttackSkill = this.GameConfiguration.Skills.FirstOrDefault(s => s.Number == (short)SkillNumber.Meteorite);
@@ -231,7 +246,7 @@ internal class Elvenland : BaseMapInitializer
             monster.ViewRange = 5;
             monster.MoveDelay = new TimeSpan(400 * TimeSpan.TicksPerMillisecond);
             monster.AttackDelay = new TimeSpan(1500 * TimeSpan.TicksPerMillisecond);
-            monster.RespawnDelay = new TimeSpan(10 * TimeSpan.TicksPerSecond);
+            monster.RespawnDelay = new TimeSpan(5 * TimeSpan.TicksPerSecond);
             monster.Attribute = 2;
             monster.NumberOfMaximumItemDrops = 1;
             var attributes = new Dictionary<AttributeDefinition, float>
@@ -259,7 +274,7 @@ internal class Elvenland : BaseMapInitializer
             monster.ViewRange = 5;
             monster.MoveDelay = new TimeSpan(400 * TimeSpan.TicksPerMillisecond);
             monster.AttackDelay = new TimeSpan(1500 * TimeSpan.TicksPerMillisecond);
-            monster.RespawnDelay = new TimeSpan(10 * TimeSpan.TicksPerSecond);
+            monster.RespawnDelay = new TimeSpan(5 * TimeSpan.TicksPerSecond);
             monster.Attribute = 2;
             monster.NumberOfMaximumItemDrops = 1;
             monster.AttackSkill = this.GameConfiguration.Skills.FirstOrDefault(s => s.Number == (short)SkillNumber.EnergyBall);
@@ -288,7 +303,7 @@ internal class Elvenland : BaseMapInitializer
             monster.ViewRange = 5;
             monster.MoveDelay = new TimeSpan(400 * TimeSpan.TicksPerMillisecond);
             monster.AttackDelay = new TimeSpan(1500 * TimeSpan.TicksPerMillisecond);
-            monster.RespawnDelay = new TimeSpan(10 * TimeSpan.TicksPerSecond);
+            monster.RespawnDelay = new TimeSpan(5 * TimeSpan.TicksPerSecond);
             monster.Attribute = 2;
             monster.NumberOfMaximumItemDrops = 1;
             var attributes = new Dictionary<AttributeDefinition, float>

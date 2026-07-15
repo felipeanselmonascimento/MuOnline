@@ -1,0 +1,20 @@
+194 165 Elite Yeti
+226 215 Elite Yeti
+150 190 Elite Yeti
+108 217 Elite Yeti
+163 223 Elite Yeti
+41 153 Ice Queen
+70 170 Ice Queen
+100 200 Ice Queen
+40 220 Ice Queen
+105 160 Ice Queen
+40 60 Ice Monster
+71 102 Ice Monster
+60 30 Ice Monster
+101 51 Hommerd
+57 112 Hommerd
+111 78 Hommerd
+133 71 Worm
+150 100 Worm
+154 23 Assassin
+135 110 Assassin

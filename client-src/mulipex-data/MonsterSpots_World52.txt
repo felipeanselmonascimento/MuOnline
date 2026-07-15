@@ -1,0 +1,18 @@
+110 157 Strange Rabbit
+54 156 Strange Rabbit
+110 200 Strange Rabbit
+150 156 Hideous Rabbit
+177 184 Hideous Rabbit
+217 145 Hideous Rabbit
+54 68 Werewolf
+80 40 Werewolf
+72 84 Werewolf
+115 87 Polluted Butterfly
+62 61 Polluted Butterfly
+93 107 Polluted Butterfly
+153 54 Cursed Lich
+190 89 Cursed Lich
+170 23 Totem Golem
+224 54 Totem Golem
+170 89 Grizzly
+221 113 Captain Grizzly

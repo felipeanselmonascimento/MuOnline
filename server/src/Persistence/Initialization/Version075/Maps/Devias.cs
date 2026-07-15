@@ -57,16 +57,31 @@ internal class Devias : BaseMapInitializer
     /// <inheritdoc/>
     protected override IEnumerable<MonsterSpawnArea> CreateMonsterSpawns()
     {
-        // Monsters:
-        yield return this.CreateMonsterSpawn(100, this.NpcDictionary[20], 194, 194, 165, 165, 10);
-        yield return this.CreateMonsterSpawn(101, this.NpcDictionary[20], 36, 36, 25, 25, 10);
-        yield return this.CreateMonsterSpawn(102, this.NpcDictionary[20], 210, 242, 210, 220, 15);
-        yield return this.CreateMonsterSpawn(103, this.NpcDictionary[20], 0, 251, 128, 245, 200);
-        yield return this.CreateMonsterSpawn(104, this.NpcDictionary[25], 0, 128, 128, 245, 75);
-        yield return this.CreateMonsterSpawn(105, this.NpcDictionary[23], 0, 128, 0, 128, 75);
-        yield return this.CreateMonsterSpawn(106, this.NpcDictionary[22], 0, 128, 0, 128, 75);
-        yield return this.CreateMonsterSpawn(107, this.NpcDictionary[24], 128, 251, 0, 128, 65);
-        yield return this.CreateMonsterSpawn(108, this.NpcDictionary[21], 128, 251, 0, 128, 35);
+        // MuLipex: os spawns originais de area grande (antigos numeros 100-108) foram
+        // removidos — em Devias so nascem os 20 grupos das bolinhas do mini-mapa.
+        // Grupos fixos de 6 monstros num raio de 5 tiles em volta de cada ponto
+        // marcado no mini-mapa (client-src/mulipex-data/MonsterSpots_World3.txt);
+        // centros validados contra o Terrain3.att (tudo andavel, sem safezone).
+        yield return this.CreateMonsterSpawn(110, this.NpcDictionary[20], 189, 199, 160, 170, 6); // Elite Yeti
+        yield return this.CreateMonsterSpawn(111, this.NpcDictionary[20], 221, 231, 210, 220, 6); // Elite Yeti
+        yield return this.CreateMonsterSpawn(112, this.NpcDictionary[20], 145, 155, 185, 195, 6); // Elite Yeti
+        yield return this.CreateMonsterSpawn(113, this.NpcDictionary[20], 103, 113, 212, 222, 6); // Elite Yeti
+        yield return this.CreateMonsterSpawn(114, this.NpcDictionary[20], 158, 168, 218, 228, 6); // Elite Yeti
+        yield return this.CreateMonsterSpawn(115, this.NpcDictionary[25], 036, 046, 148, 158, 6); // Ice Queen
+        yield return this.CreateMonsterSpawn(116, this.NpcDictionary[25], 065, 075, 165, 175, 6); // Ice Queen
+        yield return this.CreateMonsterSpawn(117, this.NpcDictionary[25], 095, 105, 195, 205, 6); // Ice Queen
+        yield return this.CreateMonsterSpawn(118, this.NpcDictionary[25], 035, 045, 215, 225, 6); // Ice Queen
+        yield return this.CreateMonsterSpawn(119, this.NpcDictionary[25], 100, 110, 155, 165, 6); // Ice Queen
+        yield return this.CreateMonsterSpawn(120, this.NpcDictionary[22], 035, 045, 055, 065, 6); // Ice Monster
+        yield return this.CreateMonsterSpawn(121, this.NpcDictionary[22], 066, 076, 097, 107, 6); // Ice Monster
+        yield return this.CreateMonsterSpawn(122, this.NpcDictionary[22], 055, 065, 025, 035, 6); // Ice Monster
+        yield return this.CreateMonsterSpawn(123, this.NpcDictionary[23], 096, 106, 046, 056, 6); // Hommerd
+        yield return this.CreateMonsterSpawn(124, this.NpcDictionary[23], 052, 062, 107, 117, 6); // Hommerd
+        yield return this.CreateMonsterSpawn(125, this.NpcDictionary[23], 106, 116, 073, 083, 6); // Hommerd
+        yield return this.CreateMonsterSpawn(126, this.NpcDictionary[24], 128, 138, 066, 076, 6); // Worm
+        yield return this.CreateMonsterSpawn(127, this.NpcDictionary[24], 145, 155, 095, 105, 6); // Worm
+        yield return this.CreateMonsterSpawn(128, this.NpcDictionary[21], 149, 159, 018, 028, 6); // Assassin
+        yield return this.CreateMonsterSpawn(129, this.NpcDictionary[21], 130, 140, 105, 115, 6); // Assassin
     }
 
     /// <inheritdoc/>
@@ -112,7 +127,7 @@ internal class Devias : BaseMapInitializer
             monster.ViewRange = 6;
             monster.MoveDelay = new TimeSpan(400 * TimeSpan.TicksPerMillisecond);
             monster.AttackDelay = new TimeSpan(1400 * TimeSpan.TicksPerMillisecond);
-            monster.RespawnDelay = new TimeSpan(3 * TimeSpan.TicksPerSecond);
+            monster.RespawnDelay = new TimeSpan(5 * TimeSpan.TicksPerSecond);
             monster.Attribute = 2;
             monster.NumberOfMaximumItemDrops = 1;
             var attributes = new Dictionary<AttributeDefinition, float>
@@ -144,7 +159,7 @@ internal class Devias : BaseMapInitializer
             monster.ViewRange = 7;
             monster.MoveDelay = new TimeSpan(400 * TimeSpan.TicksPerMillisecond);
             monster.AttackDelay = new TimeSpan(2000 * TimeSpan.TicksPerMillisecond);
-            monster.RespawnDelay = new TimeSpan(10 * TimeSpan.TicksPerSecond);
+            monster.RespawnDelay = new TimeSpan(5 * TimeSpan.TicksPerSecond);
             monster.Attribute = 2;
             monster.NumberOfMaximumItemDrops = 1;
             var attributes = new Dictionary<AttributeDefinition, float>
@@ -172,7 +187,7 @@ internal class Devias : BaseMapInitializer
             monster.ViewRange = 5;
             monster.MoveDelay = new TimeSpan(400 * TimeSpan.TicksPerMillisecond);
             monster.AttackDelay = new TimeSpan(2000 * TimeSpan.TicksPerMillisecond);
-            monster.RespawnDelay = new TimeSpan(10 * TimeSpan.TicksPerSecond);
+            monster.RespawnDelay = new TimeSpan(5 * TimeSpan.TicksPerSecond);
             monster.Attribute = 2;
             monster.NumberOfMaximumItemDrops = 1;
             monster.AttackSkill = this.GameConfiguration.Skills.FirstOrDefault(s => s.Number == (short)SkillNumber.Ice);
@@ -202,7 +217,7 @@ internal class Devias : BaseMapInitializer
             monster.ViewRange = 5;
             monster.MoveDelay = new TimeSpan(400 * TimeSpan.TicksPerMillisecond);
             monster.AttackDelay = new TimeSpan(1600 * TimeSpan.TicksPerMillisecond);
-            monster.RespawnDelay = new TimeSpan(10 * TimeSpan.TicksPerSecond);
+            monster.RespawnDelay = new TimeSpan(5 * TimeSpan.TicksPerSecond);
             monster.Attribute = 2;
             monster.NumberOfMaximumItemDrops = 1;
             var attributes = new Dictionary<AttributeDefinition, float>
@@ -231,7 +246,7 @@ internal class Devias : BaseMapInitializer
             monster.ViewRange = 4;
             monster.MoveDelay = new TimeSpan(400 * TimeSpan.TicksPerMillisecond);
             monster.AttackDelay = new TimeSpan(1600 * TimeSpan.TicksPerMillisecond);
-            monster.RespawnDelay = new TimeSpan(10 * TimeSpan.TicksPerSecond);
+            monster.RespawnDelay = new TimeSpan(5 * TimeSpan.TicksPerSecond);
             monster.Attribute = 2;
             monster.NumberOfMaximumItemDrops = 1;
             var attributes = new Dictionary<AttributeDefinition, float>
@@ -260,7 +275,7 @@ internal class Devias : BaseMapInitializer
             monster.ViewRange = 7;
             monster.MoveDelay = new TimeSpan(400 * TimeSpan.TicksPerMillisecond);
             monster.AttackDelay = new TimeSpan(1400 * TimeSpan.TicksPerMillisecond);
-            monster.RespawnDelay = new TimeSpan(50 * TimeSpan.TicksPerSecond);
+            monster.RespawnDelay = new TimeSpan(5 * TimeSpan.TicksPerSecond);
             monster.Attribute = 2;
             monster.NumberOfMaximumItemDrops = 1;
             monster.AttackSkill = this.GameConfiguration.Skills.FirstOrDefault(s => s.Number == (short)SkillNumber.PowerWave);

@@ -1,0 +1,10 @@
+150 40 Goblin
+210 50 Goblin
+227 103 Chain Scorpion
+60 60 Beetle Monster
+100 90 Hunter
+150 200 Forest Monster
+200 160 Agon
+220 220 Stone Golem
+60 160 Elite Goblin
+90 210 Elite Goblin
