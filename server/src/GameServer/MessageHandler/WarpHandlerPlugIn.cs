@@ -39,9 +39,9 @@ internal class WarpHandlerPlugIn : IPacketHandlerPlugIn
         {
             await this._warpAction.WarpToAsync(player, warpInfo).ConfigureAwait(false);
         }
-        else
-        {
-            await player.ShowLocalizedBlueMessageAsync(nameof(PlayerMessage.UnknownWarpIndex)).ConfigureAwait(false);
-        }
+
+        // MuLipex: indice desconhecido e ignorado em silencio (o original mandava a
+        // blue message "Unknown warp index {0}", que vazava pro jogador ao tentar
+        // destinos removidos da warp list, ex. Arena).
     }
 }

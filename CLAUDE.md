@@ -382,6 +382,11 @@ com Name `.smd` e mesh/bone sãos; as texturas que os modelos pedem (`deep_wall*
   registro "Shadow Abyss" (index 49, lvl 1, 5000 zen) logo após "Devias4" nos 4 arquivos —
   dado puro, sem recompilar. Refazer após recriar `client-game`: script no scratchpad (parse
   count+registros, insere após Devias4, consome 1 slot vazio pra manter o tamanho).
+  **Arena removida (jul/2026):** registro de warp index 1 tirado dos 4 movereq (backups
+  `.bak-arena`) e a entrada "Arena" apagada da `WarpInfo` (banco + seed `VersionSeasonSix/
+  Gates.cs`) — jogador não chega nem por M, nem `/move arena`, nem `/warp` (o `GetWarpInfo`
+  só resolve o que está na warp list; GM ainda vai com `/move <char> 6`). No `Movereq.bmd`
+  raiz (japonês) o registro se acha pelo **index**, não pelo nome.
 - **Minimapa (Tab):** nosso sistema usa `World<N>\mini_map.OZT` (igual à troca do Lorencia).
   O Mudream guarda os minimapas como PNG em `Interface\NaviMap\Navimap<N>.png` (Navimap02 =
   World2 = Shadow Abyss). Converter PNG→`mini_map.OZT` (TGA 32-bit + header OZT `00 00 02 00`,

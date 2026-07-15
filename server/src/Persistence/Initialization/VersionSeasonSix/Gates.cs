@@ -44,7 +44,9 @@ public class Gates : InitializerBase
     /// </remarks>
     private void CreateWarpEntries(IDictionary<short, ExitGate> gates)
     {
-        this.GameConfiguration.WarpList.Add(this.CreateWarpInfo(1, "Arena", 2000, 50, gates[50]));
+        // MuLipex: Arena removida da warp list — jogadores nao alcancam o mapa por
+        // /move nem /warp (GM ainda chega com "/move <char> 6"). Tambem tirada da
+        // lista da tecla M no cliente (movereq_*.bmd, ver CLAUDE.md).
         this.GameConfiguration.WarpList.Add(this.CreateWarpInfo(2, "Lorencia", 2000, 10, gates[17]));
         this.GameConfiguration.WarpList.Add(this.CreateWarpInfo(3, "Noria", 2000, 10, gates[27]));
         this.GameConfiguration.WarpList.Add(this.CreateWarpInfo(4, "Devias", 2000, 20, gates[22]));
