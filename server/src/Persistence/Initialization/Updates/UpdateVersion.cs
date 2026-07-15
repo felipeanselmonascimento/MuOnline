@@ -494,4 +494,14 @@ public enum UpdateVersion
     /// The version of the <see cref="AddShadowAbyssMapUpdatePlugIn"/>.
     /// </summary>
     AddShadowAbyssMap = 97,
+
+    /// <summary>
+    /// The version of the <see cref="AddDreamLandMapUpdatePlugIn"/>.
+    /// </summary>
+    AddDreamLandMap = 98,
+
+    /// <summary>
+    /// The version of the <see cref="AddArcaneNexusMapUpdatePlugIn"/>.
+    /// </summary>
+    AddArcaneNexusMap = 99,
 }

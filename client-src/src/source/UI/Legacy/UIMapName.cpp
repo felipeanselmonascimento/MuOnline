@@ -121,6 +121,14 @@ void CUIMapName::InitImgPathMap()
     // Data\Local\<ML>\ImgsMapName\shadowabyss.OZT.
     m_mapImgPath[95] = strFolderName + L"shadowabyss.tga";
 
+    // MuLipex: mapa custom Dream Land (World97 = mapa 96). Banner proprio em
+    // Data\Local\<ML>\ImgsMapName\dreamland.OZT.
+    m_mapImgPath[96] = strFolderName + L"dreamland.tga";
+
+    // MuLipex: mapa custom Arcane Nexus (World98 = mapa 97). Banner proprio em
+    // Data\Local\<ML>\ImgsMapName\arcanenexus.OZT.
+    m_mapImgPath[97] = strFolderName + L"arcanenexus.tga";
+
 #ifdef ASG_ADD_MAP_KARUTAN
     m_mapImgPath[80] = strFolderName + L"MapName_Karutan.tga";
     m_mapImgPath[81] = strFolderName + L"MapName_Karutan.tga";

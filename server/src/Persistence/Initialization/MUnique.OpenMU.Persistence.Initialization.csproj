@@ -25,6 +25,8 @@
     <None Remove="Resources\075_Terrain8.att" />
     <None Remove="Resources\Terrain1.att" />
     <None Remove="Resources\Terrain96.att" />
+    <None Remove="Resources\Terrain97.att" />
+    <None Remove="Resources\Terrain98.att" />
     <None Remove="Resources\Terrain10_1.att" />
     <None Remove="Resources\Terrain10_2.att" />
     <None Remove="Resources\Terrain10_3.att" />
@@ -105,6 +107,8 @@
     <EmbeddedResource Include="Resources\075_Terrain8.att" />
     <EmbeddedResource Include="Resources\Terrain1.att" />
     <EmbeddedResource Include="Resources\Terrain96.att" />
+    <EmbeddedResource Include="Resources\Terrain97.att" />
+    <EmbeddedResource Include="Resources\Terrain98.att" />
     <EmbeddedResource Include="Resources\Terrain10_4.att" />
     <EmbeddedResource Include="Resources\Terrain10_3.att" />
     <EmbeddedResource Include="Resources\Terrain10_2.att" />

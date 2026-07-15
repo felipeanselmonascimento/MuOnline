@@ -415,6 +415,63 @@ Conclusão prática revisada: **modelos, texturas E o layout de objetos de terce
 portáveis; a colisão e o tile-map cifrados NÃO se copiam, mas se regeneram** — um mapa custom
 cifrado pelo dono vira jogável sem reverter a cifra, só recriando esses dois arquivos.
 
+### Cifra "DTE" do Mudream — RACHADA por engenharia reversa (jul/2026)
+
+Alguns mapas-assinatura do Mudream (ex.: World139) têm **TODOS** os arquivos cifrados com
+uma cifra própria "DTE" (todo arquivo começa com bytes `44 54 45` = "DTE"). Diferente do
+Shadow Abyss (só `.att`/`.map` cifrados), aqui terreno, altura, tiles, luz, modelos e minimapa
+estão todos protegidos. **Rachada via disassembly do `MU.exe` x64 deles (capstone):** a rotina
+`sub_140062060` lê o verbyte no offset +3 e decripta. A cifra é:
+1. **Header 4 bytes**: `DTE` + verbyte.
+2. **Camada 1 (XOR)**: XOR do payload com chave de 6 bytes `20 36 0A 91 D3 C6` (o offset do
+   payload começa no índice 1 da chave, pois o XOR cobre desde o byte 3 do arquivo).
+3. **Camada 2 (block cipher ECB)**: ModulusCrypto — `algo = verbyte & 7`, chave global de
+   32 bytes extraída do binário (`5C 75 A6 15 B5 4F 66 3A 01 B5 A2 70 B8 F1 85 52 F0 5A F1 D8
+   87 D2 DD CD CA 01 D2 ED CB 27 A5 80`). Mapa algo→cipher do Crypto++:
+   `0→MARS, 1→TEA, 2→RC5, 3→CAST128, 4→IDEA, 5→GOST, 6→RC6, 7→3Way` (TEA/RC5/CAST/IDEA/GOST
+   com bloco de 8 B; MARS/RC6 de 16 B; 3Way de 12 B; chave 32 B pra GOST, 16 pro resto).
+   Descoberto testando cada cipher contra o OZB (plaintext conhecido = header BMP do World1).
+
+**Ferramenta: `tools/dteconv.cpp`** (build: `g++ -O2 -std=c++17 tools/dteconv.cpp -o dteconv.exe
+-lcryptopp`) — `dteconv <in> <out>` ou `dteconv -d <dir_in> <dir_out>`. Decripta a camada DTE;
+para `.att`/`.map`/`.obj`/`.bmd` o resultado ainda é o formato clássico (aplicar `MapFileDecrypt`
++ Bux depois). Os BMD saem **v12** direto (o cliente lê sem conversão). **Isto supera a nota de
+que a cifra do World139 era "não quebrável" — era ModulusCrypto+XOR o tempo todo.**
+
+Armadilhas ao portar um mapa DTE-decriptado (aprendidas no Arcane Nexus/World139):
+- **OZJ/OZT vêm CRUS**: o Mudream salva OZJ = JPEG puro (FF D8 no byte 0) e OZT = TGA puro,
+  mas nosso cliente **pula 24 bytes (OZJ) / 4 bytes (OZT)** esperando o header vanilla
+  (`GlobalBitmap.cpp` LoadImage). Sem o header ele lê do meio do JPEG → "OpenTexture Failed".
+  Fix: **prefixar 24 B (OZJ) / 4 B (OZT)** em todo arquivo cru (conteúdo do header é ignorado).
+- **JPEG EXIF não carrega**: texturas `FF D8 FF E1` (EXIF/APP1) falham no turbojpeg do cliente;
+  só `FF D8 FF E0` (JFIF/APP0). Re-encodar via System.Drawing (baseline JFIF).
+- **Texturas PNG**: BMDs referenciam `.png` (que o cliente não lê — só `.jpg`→OZJ e `.tga`→OZT).
+  Converter os `.png` pra OZT (TGA 32-bit + header 4 B) **e** patchar o BMD trocando `.png`→`.tga`
+  no campo FileName (decripta v12, replace, re-encripta). Plantas/decoração usam isso.
+- **TerrainHeight.OZB**: o Mudream tem header BMP de 1078 B (arquivo 66618); o cliente quer 1080
+  (arquivo 66620). Reconstruir = header de 1084 B de um OZB que funciona (World1) + as 65536
+  alturas do Mudream `[1082:]`. TerrainLight vem `.ozj` → renomear pra `.OZJ`.
+- **Afundamento nas pontes**: o Mudream põe pontes como objetos sobre void de altura 0 (o
+  cliente deles anda no objeto; o nosso anda no terreno). Fix por dado no OZB: (a) propagar a
+  altura pelos tiles ANDÁVEIS (att 0/1) pra nenhum ficar >25 abaixo do vizinho andável mais
+  alto (preserva rampas suaves); (b) levantar a **borda do void** (tiles bloqueados adjacentes
+  a andáveis) até a altura do vizinho, senão a interpolação da beirada afunda o personagem.
+  Mapeamento att↔OZB é **sem-flip** (mesmo índice `y*256+x`); confirmado porque a rampa andável
+  bate com a colisão só assim.
+
+**Dois mapas montados assim (jul/2026):**
+- **Dream Land** — mapa **96** (cliente `World97`), do **World107** do Mudream (formato aberto,
+  sem DTE). `DreamLand.cs` + `AddDreamLandMapUpdatePlugIn` (UpdateVersion 98) + `Terrain97.att`.
+  Warp index 50, spawn na safezone oeste (9-13,78). Banner `dreamland.OZT`.
+- **Arcane Nexus** — mapa **97** (cliente `World98`), do **World139** DTE-decriptado (o templo
+  circular real, com colisão/texturas/estruturas 3D verdadeiras). `ArcaneNexus.cs` +
+  `AddArcaneNexusMapUpdatePlugIn` (UpdateVersion 99) + `Terrain98.att`. Warp index 51, spawn na
+  safezone central do templo (120-124,134-136). Banner `arcanenexus.OZT`.
+  Ambos entram na tecla M (registro no `movereq_*.bmd`) e no `/move`. Client-side (World97/98,
+  Object97/98, banners, movereq) NÃO versionado — refazer com os scripts do scratchpad
+  (`assemble_both.py`, `fix_ozheader.py`, `reencode_jfif.ps1`, `png2ozt_batch.ps1`,
+  `patch_bmd_png.py`, `fix_holes2.py`) após recriar `client-game`.
+
 ## Bosses customizados (receita validada com o Muggron, jul/2026)
 
 O Muggron (número 700) é um boss em Lorencia: 10 no mapa, cada um nasce em ponto

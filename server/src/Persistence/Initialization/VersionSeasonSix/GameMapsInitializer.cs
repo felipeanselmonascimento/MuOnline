@@ -101,6 +101,8 @@ public class GameMapsInitializer : GameMapsInitializerBase
             yield return typeof(FortressOfImperialGuardian3);
             yield return typeof(FortressOfImperialGuardian4);
             yield return typeof(ShadowAbyss);
+            yield return typeof(DreamLand);
+            yield return typeof(ArcaneNexus);
         }
     }
 }
