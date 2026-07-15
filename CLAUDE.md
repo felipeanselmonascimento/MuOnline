@@ -132,9 +132,14 @@ O Tab abre um painel quadrado 340x340 no topo direito (constantes `MMP_*` em
   desenha tracejado pela rota e o herói segue por segmentos de ~9 tiles
   (`PathFinding2` + `SendMove`, hook por frame em `MoveHero()`). Botão esquerdo cancela;
   troca de mapa/morte cancela; desvio grande da rota recalcula.
-- O mini-mapa é desenhado com **rotação de 45°** (para alinhar com a câmera isométrica);
-  toda conversão clique↔tile passa por `GetViewAnchor`/`MouseToTile` — mudanças de
-  layout devem manter essas funções consistentes com o render.
+- O mini-mapa é desenhado **norte-pra-cima (sem rotação)** — a arte aparece igual ao
+  `mini_map.OZT` pintado, casando com a grade de tiles. Antes era **girado 45°** (pra alinhar
+  com a câmera isométrica), mas isso deixava mapas simétricos (o templo do Arcane Nexus)
+  tortos, então foi removido (a pedido, jul/2026). O ângulo é a constante **`MMP_ROTATION`**
+  (`NewUIMiniMap.cpp`, hoje `0.f`); o render (`Render`), a âncora (`GetViewAnchor`) e o
+  inverso clique→tile (`MouseToTile`) **têm que usar o mesmo valor** — arte, bolinhas, herói
+  e rota giram juntos, então mudar só um desalinha o clique do auto-walk. Trade-off assumido:
+  o minimapa não gira mais junto com a direção de caminhada.
 - Cuidado com `RenderColor`: desliga texturização; restaurar com
   `DisableAlphaBlend(); EnableAlphaTest();` antes de desenhar botões/imagens.
 
@@ -388,10 +393,37 @@ com Name `.smd` e mesh/bone sãos; as texturas que os modelos pedem (`deep_wall*
   só resolve o que está na warp list; GM ainda vai com `/move <char> 6`). No `Movereq.bmd`
   raiz (japonês) o registro se acha pelo **index**, não pelo nome.
 - **Minimapa (Tab):** nosso sistema usa `World<N>\mini_map.OZT` (igual à troca do Lorencia).
-  O Mudream guarda os minimapas como PNG em `Interface\NaviMap\Navimap<N>.png` (Navimap02 =
-  World2 = Shadow Abyss). Converter PNG→`mini_map.OZT` (TGA 32-bit + header OZT `00 00 02 00`,
-  System.Drawing não exporta TGA então montar na mão, linhas bottom-up). Fica **desalinhado**
-  (a arte do Mudream não casa com nossa rotação de 45°) — ajuste de orientação pendente.
+  O carregamento é **genérico** (`MapManager.cpp:1507` chama `LoadImages("World<N>")` ao entrar
+  no mapa) — só o arquivo basta, sem código C++ por-mapa. O Mudream guarda os minimapas como PNG
+  em `Interface\NaviMap\Navimap<N>.png` (Navimap02 = World2 = Shadow Abyss; Navimap139 = Arcane
+  Nexus). Converter PNG→`mini_map.OZT` = decodificar o PNG (zlib puro, sem PIL) → TGA 32-bit
+  bottom-up BGRA (imgtype 2, depth 32, descriptor `0x00`, igual ao World1) → prefixar 4 B de
+  header OZT `00 00 02 00`. Ferramenta: `png2minimap.py` no scratchpad. **Arcane Nexus (World98)
+  feito (jul/2026):** `Navimap139.png` (512×512) → `Data\World98\mini_map.OZT`. Com a rotação
+  de 45° removida (`MMP_ROTATION=0`, ver seção do mini-mapa acima), a arte aparece reta/norte-
+  pra-cima igual à miniatura — sem mais ficar torto.
+  **Orientação (transpose) resolvida por correlação com a colisão (jul/2026):** o marcador do
+  herói é pintado numa **convenção fixa** do motor (eixos trocados). A arte de minimapa do
+  Mudream (Navimap) é pintada noutra convenção, então nos mapas portados (Shadow Abyss, Arcane
+  Nexus) o herói saía **transposto** (andava pra esquerda, aparecia em cima) — os mapas vanilla
+  ficam certos. Fix por DADO (sem recompilar):
+  1. **Ground truth = `Terrain{N}.att` do servidor** (formato `00 FF FF` + 65536 B,
+     `andável = (v & 0x0C)==0`). Confirmado que bate byte-a-byte (match 1.000, transform
+     identidade) com o att do **cliente** decodificado (`MapFileDecrypt` + **`BuxConvert` sobre o
+     buffer inteiro**, header 4 B, `TerrainWall[i]=buf[4+i]`) — logo o att do servidor está no
+     mesmo frame do terreno desenhado e do marcador.
+  2. **Convenção do motor E**: calibrar correlacionando brilho-da-arte × andável em **vários
+     mapas vanilla** (World2/3/4/5/8/9/11) — **7/7 votam `E=(swap=1, flipU=0, flipV=0)`**,
+     |corr| 0.53–0.90 (unânime; um mapa só, ex. World1, dá sinal fraco e engana).
+  3. **Achar a diedral do PNG**: buscar a transformação (das 8) que, aplicada ao Navimap, maximiza
+     a correlação **sob E**. Os dois mapas do Mudream deram a MESMA: **`swap=1, flipU=1, flipV=0`**
+     (Arcane Nexus corr +0.60; Shadow Abyss +0.32, mais baixo só porque o mapa é esparso).
+  Ferramentas no scratchpad: `calib.py` (calibra E + mostra nativo do Navimap) e
+  `fix_navimap.py` (aplica a diedral, regrava o OZT com header OZT+TGA bottom-up, auto-verifica
+  relendo). **Feito jul/2026 para World98 (Navimap139→Terrain98) e World96 (Navimap02→Terrain96).**
+  ARMADILHA: o cliente só relê o `mini_map.OZT` quando **troca de mapa** (`LoadImages` em
+  `MapManager.cpp:1507`) — reabrir o Tab ou reabrir o jogo parado no mesmo mapa mostra o cache
+  antigo. Pra testar depois de regravar: **trocar de mapa e voltar** (ou relogar).
 
 Server-side (versionado, compila com 0 erros):
 - `Resources\Terrain96.att` — `.att` **cru do servidor** (formato ≠ cliente: 3 B header
@@ -467,10 +499,25 @@ Armadilhas ao portar um mapa DTE-decriptado (aprendidas no Arcane Nexus/World139
   circular real, com colisão/texturas/estruturas 3D verdadeiras). `ArcaneNexus.cs` +
   `AddArcaneNexusMapUpdatePlugIn` (UpdateVersion 99) + `Terrain98.att`. Warp index 51, spawn na
   safezone central do templo (120-124,134-136). Banner `arcanenexus.OZT`.
+  NPCs no mapa (em `CreateNpcSpawns`): Vault Keeper (240) em 122,133 e **Chaos Machine / Chaos
+  Goblin (238) em 126,169** (`AddArcaneNexusChaosMachineUpdatePlugIn`, UpdateVersion 100). O
+  Chaos Goblin é o NPC **238** no OpenMU (`NpcWindow.ChaosMachine`) — não 251. Cliente já
+  renderiza os dois, sem mudança C++.
   Ambos entram na tecla M (registro no `movereq_*.bmd`) e no `/move`. Client-side (World97/98,
   Object97/98, banners, movereq) NÃO versionado — refazer com os scripts do scratchpad
   (`assemble_both.py`, `fix_ozheader.py`, `reencode_jfif.ps1`, `png2ozt_batch.ps1`,
   `patch_bmd_png.py`, `fix_holes2.py`) após recriar `client-game`.
+
+**Marca d'água "www.mudream.online" removida do Arcane Nexus (jul/2026):** o Mudream planta a
+URL como **decal 3D no chão** (objeto flat, `.bmd` de exatamente **680 B** = quad + textura),
+não como tile pintado. No World98 eram **4 instâncias**, em 2 modelos: **type 93**
+(`Object94.bmd`) em tile 126,5·166 e 126,5·87; **type 96** (`Object97.bmd`) em 142,8·142,6 e
+110·110. Removidas editando o `EncTerrain98.obj`: decifrar (`MapFileDecrypt`, XOR encadeado de
+16 B), apagar os registros de 30 B cujo `type` está no set, decrementar o `count` do header,
+re-cifrar (inverso do XOR — round-trip byte-idêntico). Script `remove_wm.py` no scratchpad
+(`REMOVE_TYPES={93,96}`); backup `.bak-mudream-wm` (guarda o original com as 4). Refazer após
+recriar `client-game`. Achar decals de watermark = varrer o `.obj` por objetos cujo `.bmd`
+tenha ~680 B e esteja flat no chão. Os outros mapas Mudream (World96/97) podem ter os mesmos.
 
 ## Bosses customizados (receita validada com o Muggron, jul/2026)
 

@@ -28,6 +28,13 @@ namespace
     constexpr int MMP_MARGIN = 10;
     constexpr int MMP_X = 640 - MMP_W - MMP_MARGIN;
     constexpr int MMP_Y = MMP_MARGIN;
+
+    // Mini-map rotation, in degrees. 0 = north-up (the art is shown exactly as the
+    // mini_map.OZT was painted, matching the tile grid). This used to be 45 to line the
+    // map up with the isometric camera, but it made symmetric maps (e.g. the Arcane
+    // Nexus temple) look crooked, so it was dropped (a pedido, jul/2026). The render,
+    // the view anchor and the click->tile inverse MUST all use this same value.
+    constexpr float MMP_ROTATION = 0.f;
 }
 
 using namespace SEASON3B;
@@ -141,7 +148,7 @@ bool SEASON3B::CNewUIMiniMap::UpdateKeyEvent()
 
 bool SEASON3B::CNewUIMiniMap::Render()
 {
-    float Rot = 45.f;
+    float Rot = MMP_ROTATION;
 
     if (m_bSuccess == false)
         return m_bSuccess;
@@ -386,7 +393,7 @@ void SEASON3B::CNewUIMiniMap::GetViewAnchor(float W, float H, float& Tx, float& 
 
     vec3_t Angle, e1, e2, r1, r2;
     float Matrix[3][4];
-    Vector(0.f, 0.f, 45.f, Angle);
+    Vector(0.f, 0.f, MMP_ROTATION, Angle);
     AngleMatrix(Angle, Matrix);
     Vector(1.f, 0.f, 0.f, e1);
     Vector(0.f, 1.f, 0.f, e2);
@@ -419,10 +426,10 @@ bool SEASON3B::CNewUIMiniMap::MouseToTile(int mx, int my, int& outTileX, int& ou
     float kx = (float)WindowWidth / REFERENCE_WIDTH;
     float ky = (float)WindowHeight / REFERENCE_HEIGHT;
 
-    // Same 45 degree rotation base as the render path.
+    // Same rotation base as the render path.
     vec3_t Angle, e1, e2, r1, r2;
     float Matrix[3][4];
-    Vector(0.f, 0.f, 45.f, Angle);
+    Vector(0.f, 0.f, MMP_ROTATION, Angle);
     AngleMatrix(Angle, Matrix);
     Vector(1.f, 0.f, 0.f, e1);
     Vector(0.f, 1.f, 0.f, e2);

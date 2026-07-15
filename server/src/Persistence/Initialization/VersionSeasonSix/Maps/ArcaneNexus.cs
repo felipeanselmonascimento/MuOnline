@@ -54,6 +54,9 @@ internal class ArcaneNexus : Initialization.BaseMapInitializer
     {
         // Baz The Vault Keeper (NPC 240) — o baú de guardar itens, na safezone central do templo.
         yield return this.CreateMonsterSpawn(1, this.NpcDictionary[240], 122, 133, Direction.South);
+
+        // Chaos Goblin (NPC 238) — a Chaos Machine (combinações/chaos mix), na safezone.
+        yield return this.CreateMonsterSpawn(2, this.NpcDictionary[238], 126, 169, Direction.South);
     }
 
     /// <inheritdoc/>
