@@ -57,6 +57,18 @@ internal class ArcaneNexus : Initialization.BaseMapInitializer
 
         // Chaos Goblin (NPC 238) — a Chaos Machine (combinações/chaos mix), na safezone.
         yield return this.CreateMonsterSpawn(2, this.NpcDictionary[238], 126, 169, Direction.South);
+
+        // Potion Girl Amy (NPC 253) — vendedora de poções, na safezone.
+        yield return this.CreateMonsterSpawn(3, this.NpcDictionary[253], 199, 43, Direction.South);
+
+        // Segundo Baz The Vault Keeper (NPC 240) — baú perto da Potion Girl.
+        yield return this.CreateMonsterSpawn(4, this.NpcDictionary[240], 221, 40, Direction.South);
+
+        // Pasi The Mage (NPC 254) — vendedora de itens de mago, olhando pra direita da tela.
+        yield return this.CreateMonsterSpawn(5, this.NpcDictionary[254], 209, 31, Direction.East);
+
+        // Eo the Craftsman (NPC 243) — vendedor de armaduras, olhando pro sul (baixo da tela).
+        yield return this.CreateMonsterSpawn(6, this.NpcDictionary[243], 204, 49, Direction.South);
     }
 
     /// <inheritdoc/>

@@ -509,4 +509,9 @@ public enum UpdateVersion
     /// The version of the <see cref="AddArcaneNexusChaosMachineUpdatePlugIn"/>.
     /// </summary>
     AddArcaneNexusChaosMachine = 100,
+
+    /// <summary>
+    /// The version of the <see cref="AddArcaneNexusNpcsUpdatePlugIn"/>.
+    /// </summary>
+    AddArcaneNexusNpcs = 101,
 }
