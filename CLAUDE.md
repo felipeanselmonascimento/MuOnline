@@ -123,25 +123,43 @@ O Tab abre um painel quadrado 340x340 no topo direito (constantes `MMP_*` em
   arquivo texto: `Data\Local\MonsterSpots_World<N>.txt` (formato: `X Y Nome` por linha,
   coordenadas de tile 0-255). Cópia versionada em `client-src/mulipex-data/`; a cópia
   ativa fica em `client-game\Data\Local\`. Sem recompilação para editar.
-- **Zoom com roda do mouse**: 5 níveis hero-centered limitados a **±30%** da escala
-  original do cliente (`m_Lenth` 560–1040, padrão 800). O modo overview do mapa
-  inteiro (antigo nível 0 = 240, ancorado no centro do mapa) foi removido junto com
-  a faixa larga 240–1800 (jul/2026, a pedido).
+- **Ícones de NPC** (feature própria, jul/2026): marcador com imagem própria em vez de
+  bolinha. Dados por mapa em `Data\Local\NpcSpots_World<N>.txt` (formato: `X Y ÍCONE Nome`,
+  ÍCONE = índice 1-based). A arte é `Data\Local\MiniMap\npcicon_<XX>.OZT` (até 4 ícones,
+  `MAX_NPC_SPOT_ICONS`; ocupam `IMAGE_MINIMAP_INTERFACE + 7..+10` no range `BITMAP_MINI_MAP`).
+  `Kind==4` em `m_Mini_Map_Data`; `LoadNpcSpots`/`Render` em `NewUIMiniMap.cpp`. Nome no hover
+  igual às bolinhas. Ícone ausente não desenha e não dá popup (só carrega o que existe). Feito
+  para o Arcane Nexus (Potion Girl, Vault, Pasi, Eo) com `npcicon_01.OZT` = `kind_19.png` do
+  Mudream (escudo/espada). Sem recompilar pra editar o txt; ícone novo = recompilar (novo slot).
+- **Zoom com roda do mouse**: 5 níveis hero-centered limitados a **±60%** da escala
+  original do cliente (`m_Lenth` 320–1280, padrão 800; jul/2026, era ±30%/560–1040). O modo
+  overview do mapa inteiro (antigo nível 0 = 240, ancorado no centro) foi removido em jul/2026.
 - **Auto-walk**: clique direito no mapa calcula rota real (BFS 8-direções sobre
   `TerrainWall`, sem corner-cutting) em `client-src/src/source/GameLogic/AutoWalk.cpp`,
   desenha tracejado pela rota e o herói segue por segmentos de ~9 tiles
   (`PathFinding2` + `SendMove`, hook por frame em `MoveHero()`). Botão esquerdo cancela;
   troca de mapa/morte cancela; desvio grande da rota recalcula.
-- O mini-mapa é desenhado **norte-pra-cima (sem rotação)** — a arte aparece igual ao
-  `mini_map.OZT` pintado, casando com a grade de tiles. Antes era **girado 45°** (pra alinhar
-  com a câmera isométrica), mas isso deixava mapas simétricos (o templo do Arcane Nexus)
-  tortos, então foi removido (a pedido, jul/2026). O ângulo é a constante **`MMP_ROTATION`**
-  (`NewUIMiniMap.cpp`, hoje `0.f`); o render (`Render`), a âncora (`GetViewAnchor`) e o
-  inverso clique→tile (`MouseToTile`) **têm que usar o mesmo valor** — arte, bolinhas, herói
-  e rota giram juntos, então mudar só um desalinha o clique do auto-walk. Trade-off assumido:
-  o minimapa não gira mais junto com a direção de caminhada.
+- **Rotação (`MMP_ROTATION`, hoje `90.f`)**: o mapa gira 90° pra direita (jul/2026, a pedido).
+  É **global** (todos os mapas giram junto — arte, bolinhas, ícones, herói e rota giram juntos).
+  Já foi `0` (norte-pra-cima) e `45` antes disso (removido por deixar mapas simétricos tortos).
+  O render (`Render`), a âncora (`GetViewAnchor`) e o inverso clique→tile (`MouseToTile`)
+  **têm que usar o mesmo valor**, senão o clique do auto-walk desalinha.
+- **Armadilha do offset de 25px (fix jul/2026):** `RenderPointRotate` (marcadores) somava um
+  `+25` fixo de pixel em X (`Matrix[0][3] = p3[0] + 25`) que `RenderBitRotate` (a arte do mapa)
+  **não** tem. Isso deslocava TODOS os marcadores 25px da arte — que vira **muitos tiles** em
+  zoom-out (a `m_Lenth=320`, 25px ≈ 20 tiles), fazendo a rota "se perder" e o clique→tile cair
+  no tile errado quanto mais afastado o zoom. Fix: removido o `+25` do `RenderPointRotate` (é
+  usado SÓ pelo minimapa) e as duas compensações de `25.f` no `GetViewAnchor` e `MouseToTile`.
+  Agora marcadores, arte e clique batem em qualquer zoom. Se voltar a desalinhar com o zoom,
+  procurar diferença de centralização entre `RenderPointRotate` e `RenderBitRotate`.
 - Cuidado com `RenderColor`: desliga texturização; restaurar com
   `DisableAlphaBlend(); EnableAlphaTest();` antes de desenhar botões/imagens.
+- **RE do minimapa do Mudream (jul/2026):** o mapa deles (a "NaviMap" fullscreen com painel de
+  quests) é **norte-pra-cima, sem rotação** — confirmado por disassembly do `MU.exe` x64
+  (textura do mapa = ID `0x7ebf`, desenhada em `0x1403b2521`; nenhum `sin/cos` nem constante de
+  ângulo no módulo NaviMap `0x3b0000–0x3c5000`; os `45` que aparecem são offset de pixel de
+  layout). A moldura deles vem de `Interface\NaviMap\ui\ui_elements2.tga` (não da `frame.png`).
+  O mapa escala por zoom (fator `/100`, centro 256), igual ao nosso modelo herói-centrado.
 
 ## Jewel Bank (feature própria, jul/2026)
 
@@ -503,6 +521,15 @@ Armadilhas ao portar um mapa DTE-decriptado (aprendidas no Arcane Nexus/World139
   Goblin (238) em 126,169** (`AddArcaneNexusChaosMachineUpdatePlugIn`, UpdateVersion 100). O
   Chaos Goblin é o NPC **238** no OpenMU (`NpcWindow.ChaosMachine`) — não 251. Cliente já
   renderiza os dois, sem mudança C++.
+  **NPCs de cidade (jul/2026, `AddArcaneNexusNpcsUpdatePlugIn`, UpdateVersion 101):** Potion Girl
+  Amy (**253**) em 199,43, um **2º Vault Keeper** (240) em 221,40, Pasi The Mage (**254**) em
+  209,31 olhando pra **Leste** (direita da tela) e Eo the Craftsman (**243**) em 204,49 olhando
+  pra **Sul**. Idempotência por NPC+coordenada (não só número — o mapa já tem outro Vault). Todos
+  com ícone próprio no minimapa (`NpcSpots_World98.txt`).
+  **Dark Wizard nasce aqui:** `GameLogic/PlugIns/DarkWizardStartInArcaneNexusPlugIn.cs`
+  (`ICharacterCreatedPlugIn`) troca o `CurrentMap`/posição do DW recém-criado pra mapa 97,
+  248,24 (safezone). É plugin auto-descoberto (`[PlugIn]`), não precisa aplicar update. Outras
+  classes seguem no `HomeMap` padrão.
   Ambos entram na tecla M (registro no `movereq_*.bmd`) e no `/move`. Client-side (World97/98,
   Object97/98, banners, movereq) NÃO versionado — refazer com os scripts do scratchpad
   (`assemble_both.py`, `fix_ozheader.py`, `reencode_jfif.ps1`, `png2ozt_batch.ps1`,

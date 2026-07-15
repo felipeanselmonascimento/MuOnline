@@ -1,0 +1,3 @@
+199 43 1 Potion Girl Amy
+209 31 1 Pasi The Mage
+204 49 1 Eo the Craftsman

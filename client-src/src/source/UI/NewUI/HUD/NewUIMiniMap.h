@@ -36,6 +36,11 @@ namespace SEASON3B
             EVENT_SCROLL_BTN_DOWN,
         };
 
+        // MuLipex: custom NPC icons (Data\Local\MiniMap\npcicon_XX.OZT), referenced by
+        // 1-based index from NpcSpots_World<N>.txt. Occupy the free tail of the
+        // BITMAP_MINI_MAP range (IMAGE_MINIMAP_INTERFACE + 7 .. + 10).
+        enum { NPC_SPOT_ICON_BASE = 7, MAX_NPC_SPOT_ICONS = 4 };
+
     private:
        std::wstring		m_TooltipText;
         HFONT					m_hToolTipFont;
@@ -50,6 +55,8 @@ namespace SEASON3B
         CNewUIButton			m_BtnExit;
         MINI_MAP				m_Mini_Map_Data[MAX_MINI_MAP_DATA];
         float					m_Btn_Loc[MAX_MINI_MAP_DATA][4];
+        int						m_SpotIcon[MAX_MINI_MAP_DATA];      // 1-based icon per Kind==4 slot
+        bool					m_bNpcIconLoaded[MAX_NPC_SPOT_ICONS];
 
     public:
         bool					m_bSuccess;
@@ -83,6 +90,7 @@ namespace SEASON3B
         bool Check_Mouse(int mx, int my);
         bool Check_Btn(int mx, int my);
         void LoadMonsterSpots(const wchar_t* WorldName);
+        void LoadNpcSpots(const wchar_t* WorldName);
         bool MouseToTile(int mx, int my, int& outTileX, int& outTileY);
         void GetViewAnchor(float W, float H, float& Tx, float& Ty);
         void RenderAutoWalkRoute(float W, float H, float Tx, float Ty, float Rot);

@@ -29,12 +29,12 @@ namespace
     constexpr int MMP_X = 640 - MMP_W - MMP_MARGIN;
     constexpr int MMP_Y = MMP_MARGIN;
 
-    // Mini-map rotation, in degrees. 0 = north-up (the art is shown exactly as the
-    // mini_map.OZT was painted, matching the tile grid). This used to be 45 to line the
-    // map up with the isometric camera, but it made symmetric maps (e.g. the Arcane
-    // Nexus temple) look crooked, so it was dropped (a pedido, jul/2026). The render,
-    // the view anchor and the click->tile inverse MUST all use this same value.
-    constexpr float MMP_ROTATION = 0.f;
+    // Mini-map rotation, in degrees. The render, the view anchor and the click->tile
+    // inverse MUST all use this same value (art, dots, hero and route rotate together,
+    // and the auto-walk click stays aligned). 90 = rotated a quarter-turn to the right
+    // (a pedido, jul/2026). Was 0 (north-up); 45 before that (dropped for looking crooked
+    // on symmetric maps).
+    constexpr float MMP_ROTATION = 90.f;
 }
 
 using namespace SEASON3B;
@@ -64,26 +64,42 @@ bool SEASON3B::CNewUIMiniMap::Create(CNewUIManager* pNewUIMng, int x, int y)
     LoadBitmap(L"Interface\\mini_map_ui_npc.tga", IMAGE_MINIMAP_INTERFACE + 5, GL_LINEAR);
     LoadBitmap(L"Interface\\mini_map_ui_cancel.tga", IMAGE_MINIMAP_INTERFACE + 6, GL_LINEAR);
 
+    // MuLipex: optional custom NPC icons; only load the files that exist, so a
+    // missing icon never triggers the LoadBitmap error popup.
+    for (int n = 0; n < MAX_NPC_SPOT_ICONS; ++n)
+    {
+        m_bNpcIconLoaded[n] = false;
+        wchar_t IconPath[128];
+        mu_swprintf(IconPath, L"Data\\Local\\MiniMap\\npcicon_%02d.ozt", n + 1);
+        FILE* pIcon = _wfopen(IconPath, L"rb");
+        if (pIcon == NULL)
+            continue;
+        fclose(pIcon);
+        mu_swprintf(IconPath, L"Local\\MiniMap\\npcicon_%02d.tga", n + 1);
+        LoadBitmap(IconPath, IMAGE_MINIMAP_INTERFACE + NPC_SPOT_ICON_BASE + n, GL_LINEAR);
+        m_bNpcIconLoaded[n] = true;
+    }
+
     m_BtnExit.ChangeButtonImgState(true, IMAGE_MINIMAP_INTERFACE + 6, false);
     m_BtnExit.ChangeButtonInfo(m_Pos.x + 610, 3, 85, 85);
     m_BtnExit.ChangeToolTipText(&I18N::Game::Close388, true);	// 1002 "�ݱ�"
 
     SetPos(x, y);
 
-    // Hero-centered zoom steps, capped at +-30% around the original client
+    // Hero-centered zoom steps, capped at +-60% around the original client
     // scale (800). Wheel zoom walks levels 0..4; index 5 is an unused spare.
-    m_Lenth[0].x = 560;
-    m_Lenth[1].x = 680;
+    m_Lenth[0].x = 320;
+    m_Lenth[1].x = 560;
     m_Lenth[2].x = 800;
-    m_Lenth[3].x = 920;
-    m_Lenth[4].x = 1040;
-    m_Lenth[5].x = 1040;
-    m_Lenth[0].y = 560;
-    m_Lenth[1].y = 680;
+    m_Lenth[3].x = 1040;
+    m_Lenth[4].x = 1280;
+    m_Lenth[5].x = 1280;
+    m_Lenth[0].y = 320;
+    m_Lenth[1].y = 560;
     m_Lenth[2].y = 800;
-    m_Lenth[3].y = 920;
-    m_Lenth[4].y = 1040;
-    m_Lenth[5].y = 1040;
+    m_Lenth[3].y = 1040;
+    m_Lenth[4].y = 1280;
+    m_Lenth[5].y = 1280;
     m_MiniPos = 2;
     m_bSuccess = false;
     return true;
@@ -107,7 +123,7 @@ void SEASON3B::CNewUIMiniMap::Release()
 {
     UnloadImages();
 
-    for (int i = 1; i < 7; i++)
+    for (int i = 1; i < NPC_SPOT_ICON_BASE + MAX_NPC_SPOT_ICONS; i++)
     {
         DeleteBitmap(IMAGE_MINIMAP_INTERFACE + i);
     }
@@ -203,6 +219,12 @@ bool SEASON3B::CNewUIMiniMap::Render()
                     RenderPointRotate(IMAGE_MINIMAP_INTERFACE + 5, Tx1, Ty1, NpcWidth, NpcWidth, m_Lenth[m_MiniPos].x - Tx, m_Lenth[m_MiniPos].y - Ty, m_Lenth[m_MiniPos].x, m_Lenth[m_MiniPos].y, Rot, Rot_Loc, 17.5f / 32.f, 17.5f / 32.f, i);
                     glColor4f(1.f, 1.f, 1.f, 1.f);
                 }
+                else if (m_Mini_Map_Data[i].Kind == 4) // MuLipex: NPC spot with a custom icon
+                {
+                    int icon = m_SpotIcon[i] - 1;
+                    if (icon >= 0 && icon < MAX_NPC_SPOT_ICONS && m_bNpcIconLoaded[icon])
+                        RenderPointRotate(IMAGE_MINIMAP_INTERFACE + NPC_SPOT_ICON_BASE + icon, Tx1, Ty1, 22, 22, m_Lenth[m_MiniPos].x - Tx, m_Lenth[m_MiniPos].y - Ty, m_Lenth[m_MiniPos].x, m_Lenth[m_MiniPos].y, Rot, 0.f, 1.f, 1.f, i);
+                }
         }
         else
             break;
@@ -269,6 +291,7 @@ void SEASON3B::CNewUIMiniMap::LoadImages(const wchar_t* Filename)
     for (i = 0; i < MAX_MINI_MAP_DATA; i++)
     {
         m_Mini_Map_Data[i].Kind = 0;
+        m_SpotIcon[i] = 0;
     }
 
     FILE* fp = _wfopen(Fname, L"rb");
@@ -317,6 +340,7 @@ void SEASON3B::CNewUIMiniMap::LoadImages(const wchar_t* Filename)
     }
 
     LoadMonsterSpots(Filename);
+    LoadNpcSpots(Filename);
 }
 
 void SEASON3B::CNewUIMiniMap::LoadMonsterSpots(const wchar_t* WorldName)
@@ -346,6 +370,45 @@ void SEASON3B::CNewUIMiniMap::LoadMonsterSpots(const wchar_t* WorldName)
             m_Mini_Map_Data[slot].Location[0] = x;
             m_Mini_Map_Data[slot].Location[1] = y;
             m_Mini_Map_Data[slot].Rotation = 0;
+            CMultiLanguage::ConvertFromUtf8(m_Mini_Map_Data[slot].Name, name);
+            slot++;
+        }
+    }
+
+    fclose(fp);
+}
+
+// MuLipex: NPC markers with a custom icon. One line per NPC in
+// Data\Local\NpcSpots_World<N>.txt: "X Y ICONE Nome" (tile coords 0-255, ICONE =
+// 1-based index into npcicon_XX.OZT). Same editable-text idea as MonsterSpots.
+void SEASON3B::CNewUIMiniMap::LoadNpcSpots(const wchar_t* WorldName)
+{
+    wchar_t Fname[300];
+    mu_swprintf(Fname, L"Data\\Local\\NpcSpots_%ls.txt", WorldName);
+    FILE* fp = _wfopen(Fname, L"rt");
+    if (fp == NULL)
+    {
+        return;
+    }
+
+    int slot = 0;
+    while (slot < MAX_MINI_MAP_DATA && m_Mini_Map_Data[slot].Kind > 0)
+    {
+        slot++;
+    }
+
+    char line[256];
+    while (slot < MAX_MINI_MAP_DATA && fgets(line, sizeof(line), fp) != NULL)
+    {
+        int x = 0, y = 0, icon = 0;
+        char name[128] = "";
+        if (sscanf(line, "%d %d %d %127[^\r\n]", &x, &y, &icon, name) >= 3)
+        {
+            m_Mini_Map_Data[slot].Kind = 4;
+            m_Mini_Map_Data[slot].Location[0] = x;
+            m_Mini_Map_Data[slot].Location[1] = y;
+            m_Mini_Map_Data[slot].Rotation = 0;
+            m_SpotIcon[slot] = icon;
             CMultiLanguage::ConvertFromUtf8(m_Mini_Map_Data[slot].Name, name);
             slot++;
         }
@@ -402,7 +465,7 @@ void SEASON3B::CNewUIMiniMap::GetViewAnchor(float W, float H, float& Tx, float& 
 
     float targetX = (MMP_X + (MMP_W * 0.5f)) * kx;
     float targetY = (float)WindowHeight - ((MMP_Y + (MMP_H * 0.5f)) * ky);
-    float Dx = targetX - (25.f + (WindowWidth / 2.f));
+    float Dx = targetX - (WindowWidth / 2.f);   // no +25: RenderPointRotate no longer nudges X
     float Dy = targetY - (WindowHeight / 2.f);
 
     float px = r1[0] * Dx + r1[1] * Dy;
@@ -439,7 +502,7 @@ bool SEASON3B::CNewUIMiniMap::MouseToTile(int mx, int my, int& outTileX, int& ou
     // Mouse (REFERENCE space, top-left origin) -> GL window space (bottom-left origin).
     float sx = mx * kx;
     float sy = (float)WindowHeight - (my * ky);
-    float vx = sx - 25.f - (WindowWidth / 2.f);
+    float vx = sx - (WindowWidth / 2.f);   // no -25: matches RenderPointRotate (X nudge removed)
     float vy = sy - (WindowHeight / 2.f);
 
     // p = R^T * v (rotation is orthonormal).

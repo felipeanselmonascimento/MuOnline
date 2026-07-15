@@ -1372,7 +1372,11 @@ void RenderPointRotate(int Texture, float ix, float iy, float iWidth, float iHei
     {
         glTexCoord2f(c[i][0], c[i][1]);
 
-        Matrix[0][3] = p3[0] + 25;
+        // MuLipex: no +25 X nudge here. RenderBitRotate (the map art) has no such
+        // offset, so a fixed +25px shifted every marker off the terrain by a constant
+        // screen amount — which is many tiles once zoomed out. GetViewAnchor and
+        // MouseToTile drop the matching 25 so markers, art and clicks all line up.
+        Matrix[0][3] = p3[0];
         Matrix[1][3] = p3[1];
         VectorTransform(p2[i], Matrix, p4[i]);
 

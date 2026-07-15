@@ -636,6 +636,7 @@ enum
     BITMAP_INGAMESHOP_PASSCHAOSCASTLE,
 
     BITMAP_MINI_MAP_BEGIN,
+    // +0 map art, +1..+6 vanilla UI pieces, +7..+10 MuLipex NPC icons.
     BITMAP_MINI_MAP_END = BITMAP_MINI_MAP_BEGIN + 10,
 
     // MuLipex: Jewels Bank window (Data\Local\JewelBank\jb_*.OZT/OZJ)
