@@ -41,6 +41,9 @@ namespace MUnique.OpenMU.Persistence.EntityFramework.Migrations
                     b.Property<bool>("IsVaultExtended")
                         .HasColumnType("boolean");
 
+                    b.Property<Guid?>("JewelBankId")
+                        .HasColumnType("uuid");
+
                     b.Property<string>("LanguageIsoCode")
                         .IsRequired()
                         .ValueGeneratedOnAdd()
@@ -78,6 +81,9 @@ namespace MUnique.OpenMU.Persistence.EntityFramework.Migrations
                         .HasColumnType("text");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("JewelBankId")
+                        .IsUnique();
 
                     b.HasIndex("LoginName")
                         .IsUnique();
@@ -3454,10 +3460,17 @@ namespace MUnique.OpenMU.Persistence.EntityFramework.Migrations
 
             modelBuilder.Entity("MUnique.OpenMU.Persistence.EntityFramework.Model.Account", b =>
                 {
+                    b.HasOne("MUnique.OpenMU.Persistence.EntityFramework.Model.ItemStorage", "RawJewelBank")
+                        .WithOne()
+                        .HasForeignKey("MUnique.OpenMU.Persistence.EntityFramework.Model.Account", "JewelBankId")
+                        .OnDelete(DeleteBehavior.Cascade);
+
                     b.HasOne("MUnique.OpenMU.Persistence.EntityFramework.Model.ItemStorage", "RawVault")
                         .WithOne()
                         .HasForeignKey("MUnique.OpenMU.Persistence.EntityFramework.Model.Account", "VaultId")
                         .OnDelete(DeleteBehavior.Cascade);
+
+                    b.Navigation("RawJewelBank");
 
                     b.Navigation("RawVault");
                 });
